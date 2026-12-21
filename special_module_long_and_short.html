@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Special Module: Long and Short</title>
+  <style>
+    /* Design tokens and blueprint grid surface */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 60px top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Fixed 280px left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main reading column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 920px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 34px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    h3 { font-size: 1.05rem; margin: 18px 0 8px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 30px;
+      margin-bottom: 24px;
+    }
+    .sec-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 18px 0;
+    }
+    .callout strong { color: var(--accent); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .mini-card h4 { margin: 0 0 10px; font-size: 1rem; color: var(--accent); }
+    .mini-card ul { margin: 0; padding-left: 18px; font-size: 0.93rem; }
+    .mini-card li { margin-bottom: 6px; }
+    .mini-card p { margin: 0; font-size: 0.93rem; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-left: 4px;
+    }
+    .tag-long { background: var(--ok-bg); color: var(--ok); border: 1px solid #86EFAC; }
+    .tag-short { background: var(--bad-bg); color: var(--bad); border: 1px solid #FCA5A5; }
+    .tag-bal { background: var(--accent-soft); color: var(--accent); border: 1px solid #93C5FD; }
+
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 500px; }
+    th, td { border: 1px solid var(--border); padding: 11px 14px; text-align: left; vertical-align: middle; }
+    th { background: #F3F4F6; font-weight: 700; color: var(--ink); }
+
+    .svg-wrap {
+      margin: 18px 0 8px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 580px; }
+
+    /* Interactive Exposure Classifier */
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 1rem; margin: 0 0 12px; color: var(--ink); }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sc-btn {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sc-btn:hover { border-color: var(--accent); }
+    .sc-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .sc-out {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-size: 0.94rem;
+    }
+    .sc-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+    .sc-badge-long { background: var(--ok-bg); color: var(--ok); border: 1px solid #86EFAC; }
+    .sc-badge-short { background: var(--bad-bg); color: var(--bad); border: 1px solid #FCA5A5; }
+    .sc-badge-bal { background: var(--accent-soft); color: var(--accent); border: 1px solid #93C5FD; }
+
+    /* Mastery Check Quiz */
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+      .grid-2, .scenario-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Special Module — Long and Short</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 8</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="ls1" /><a href="#sec1">1. Exposure vs. Ownership</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="ls2" /><a href="#sec2">2. Long &amp; Short Without Trading</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="ls3" /><a href="#sec3">3. Transactions vs. Commitments</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="ls4" /><a href="#sec4">4. Exposure on a Timeline</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="ls5" /><a href="#sec5">5. Human Capital &amp; Institutions</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="ls6" /><a href="#sec6">6. Exposure Blindness Today</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="ls7" /><a href="#sec7">7. The One-Question Test</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="ls8" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Special Module</div>
+      <h1>Long and Short</h1>
+      <p>Long and short describe economic P&amp;L sensitivity to price changes. Legal title, physical possession, and transaction mechanics sit separately. Keeping that distinction clear underpins risk measurement, hedging, and portfolio construction.</p>
+    </div>
+
+    <!-- Section 1: Title & Exposure vs. Ownership -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>Exposure vs. Ownership</h2>
+      <p>A common beginner mistake treats every purchase as a long position and every sale as a short position. That shortcut breaks risk measurement. Framing starts with P&amp;L sensitivity, not the trade ticket.</p>
+      <p>Use two definitions only: <strong>LONG</strong> means you benefit if price rises; <strong>SHORT</strong> means you benefit if price falls. Ownership, borrowing, and physical delivery are implementation details. Pricing terms determine exposure.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Question</th>
+              <th>Ownership (Legal)</th>
+              <th>Exposure (Economic)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Who legally holds it?</strong></td>
+              <td>Ownership</td>
+              <td>Irrelevant</td>
+            </tr>
+            <tr>
+              <td><strong>Who bears price movement?</strong></td>
+              <td>Irrelevant</td>
+              <td>Exposure</td>
+            </tr>
+            <tr>
+              <td><strong>Where does P&amp;L move?</strong></td>
+              <td>Does not define P&amp;L</td>
+              <td>Defines P&amp;L</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison contrasting Legal Ownership with Economic Exposure">
+          <rect x="20" y="22" width="330" height="110" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.5" />
+          <text x="185" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Legal Ownership</text>
+          <text x="185" y="82" text-anchor="middle" font-size="13.5" fill="#4B5563">Title, custody, borrowing, delivery</text>
+          <text x="185" y="106" text-anchor="middle" font-size="12.5" fill="#991B1B">Implementation mechanics only</text>
+
+          <line x1="364" y1="77" x2="396" y2="77" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="4 4" />
+          <text x="380" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#4B5563">≠</text>
+
+          <rect x="410" y="22" width="330" height="110" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.8" />
+          <text x="575" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A5F">Economic Exposure</text>
+          <text x="575" y="82" text-anchor="middle" font-size="13.5" fill="#111827">Directional P&amp;L sensitivity to price</text>
+          <text x="575" y="106" text-anchor="middle" font-size="12.5" fill="#166534">LONG if up helps · SHORT if down helps</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 2: Long Without Buying & Short Without Selling -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>Long Without Buying &amp; Short Without Selling</h2>
+      <p>Real directional exposure regularly exists with zero asset purchase and zero short sale. Contracts, salaries, and liabilities embed price sensitivity directly.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>LONG Without Buying</h4>
+          <ul>
+            <li><strong>Index-linked pension</strong> <span class="tag tag-long">LONG inflation</span></li>
+            <li><strong>Fixed income bond</strong> <span class="tag tag-short">SHORT rates</span></li>
+            <li><strong>CPI-indexed salary</strong> <span class="tag tag-long">LONG inflation</span></li>
+            <li><strong>Moving abroad</strong> <span class="tag tag-long">LONG foreign FX</span></li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>SHORT Without Selling</h4>
+          <ul>
+            <li><strong>Fixed salary, rising living costs</strong> <span class="tag tag-short">SHORT inflation</span></li>
+            <li><strong>Fixed tuition promise</strong> <span class="tag tag-short">SHORT education costs</span></li>
+            <li><strong>Fixed-price service contract</strong> <span class="tag tag-short">SHORT input prices</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Transactions vs. Commitments -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>Transactions vs. Commitments</h2>
+      <p>Buying often removes an existing obligation rather than creating directional exposure. Consider a dinner party tonight requiring one bottle of wine:</p>
+      <ul>
+        <li>Before shopping, the commitment leaves you <strong>SHORT wine</strong>.</li>
+        <li>Buying one bottle clears the obligation and puts you <strong>Balanced</strong>.</li>
+        <li>Buying two bottles leaves you <strong>LONG wine</strong> on the extra bottle.</li>
+      </ul>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dinner party wine commitment timeline moving from Short to Balanced to Long">
+          <defs>
+            <marker id="lsArr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#1E3A5F" />
+            </marker>
+          </defs>
+
+          <rect x="20" y="24" width="210" height="106" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.6" />
+          <text x="125" y="56" text-anchor="middle" font-size="15" font-weight="700" fill="#991B1B">SHORT Wine</text>
+          <text x="125" y="82" text-anchor="middle" font-size="13" fill="#111827">Dinner obligation tonight</text>
+          <text x="125" y="104" text-anchor="middle" font-size="12" fill="#4B5563">0 bottles owned · needs 1</text>
+
+          <line x1="234" y1="77" x2="268" y2="77" stroke="#1E3A5F" stroke-width="2.2" marker-end="url(#lsArr)" />
+
+          <rect x="275" y="24" width="210" height="106" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.6" />
+          <text x="380" y="56" text-anchor="middle" font-size="15" font-weight="700" fill="#1E3A5F">Balanced</text>
+          <text x="380" y="82" text-anchor="middle" font-size="13" fill="#111827">Buy 1 bottle</text>
+          <text x="380" y="104" text-anchor="middle" font-size="12" fill="#4B5563">Obligation cleared</text>
+
+          <line x1="489" y1="77" x2="523" y2="77" stroke="#1E3A5F" stroke-width="2.2" marker-end="url(#lsArr)" />
+
+          <rect x="530" y="24" width="210" height="106" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.6" />
+          <text x="635" y="56" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">LONG Wine</text>
+          <text x="635" y="82" text-anchor="middle" font-size="13" fill="#111827">Buy 2 bottles</text>
+          <text x="635" y="104" text-anchor="middle" font-size="12" fill="#4B5563">+1 surplus bottle exposed</text>
+        </svg>
+      </div>
+
+      <p>The same rule applies to selling. If you sell output at floating prices and buy inputs at floating prices, the sale leaves you neutral on direction—or exposed strictly to timing lags between the two legs. Pricing terms dominate the transaction label.</p>
+    </section>
+
+    <!-- Section 4: Exposure Exists on a Timeline -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>Exposure Exists on a Timeline</h2>
+      <p>Exposure runs only during the window between price fixing and closing the position. A book can sit <strong>LONG today</strong>, flatten to <strong>neutral tomorrow</strong>, and turn <strong>SHORT later</strong> as contracts fix, deliver, and roll off. Time belongs inside every exposure definition.</p>
+    </section>
+
+    <!-- Section 5: Real-World Balance Sheets -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Section 05</div>
+      <h2>Real-World Balance Sheets: Human Capital &amp; Institutions</h2>
+      <p>Large directional bets accumulate on personal and institutional balance sheets with zero active trading.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Tech Employee (Human Capital)</h4>
+          <p style="margin-bottom:8px;">Paid in company stock with fixed living expenses:</p>
+          <ul>
+            <li><span class="tag tag-long">LONG</span> employer equity</li>
+            <li><span class="tag tag-long">LONG</span> equity volatility</li>
+            <li><span class="tag tag-short">SHORT</span> diversification</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>Endowment / Pension</h4>
+          <p style="margin-bottom:8px;">Fixed long-dated liabilities paired with fluctuating assets:</p>
+          <ul>
+            <li><span class="tag tag-long">LONG</span> growth assets</li>
+            <li><span class="tag tag-short">SHORT</span> deflation</li>
+            <li><span class="tag tag-short">SHORT</span> liquidity stress</li>
+          </ul>
+        </div>
+      </div>
+      <p>A balance sheet can appear diversified across tickers while carrying heavily concentrated directional exposure underneath.</p>
+    </section>
+
+    <!-- Section 6: Why Exposure Blindness Matters Now -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Section 06</div>
+      <h2>Why Exposure Blindness Matters Now</h2>
+      <p>Confusing ownership with exposure causes four recurring desk errors:</p>
+      <ul>
+        <li>Hedging the wrong factor</li>
+        <li>Doubling up existing risk unknowingly</li>
+        <li>Neutralizing alpha by accident</li>
+        <li>Misreading the source of drawdowns</li>
+      </ul>
+      <p>Most blow-ups trace back to exposure blindness rather than raw leverage. Modern markets amplify this because derivatives dominate volume, cash flows are abstract, accounting balance sheets lag real-time pricing, and risk hides inside contract terms.</p>
+    </section>
+
+    <!-- Section 7: The One-Question Test & Takeaways -->
+    <section class="card" id="sec7">
+      <div class="sec-num">Section 07</div>
+      <h2>The One-Question Test &amp; Takeaways</h2>
+
+      <div class="callout">
+        <strong>The One-Question Test:</strong> <em>"If price goes up tomorrow, do I make or lose money?"</em>
+        <div style="margin-top:8px;">
+          <span class="tag tag-long">Make money → LONG</span>
+          <span class="tag tag-short">Lose money → SHORT</span>
+          <span class="tag tag-bal">No change → Balanced</span>
+        </div>
+      </div>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Exposure Classifier</div>
+        <div class="scenario-grid" id="scGrid">
+          <button class="sc-btn active" data-sc="catering" type="button">Fixed-price catering contract (wheat)</button>
+          <button class="sc-btn" data-sc="rsu" type="button">Tech employee RSUs (employer stock)</button>
+          <button class="sc-btn" data-sc="floating" type="button">Floating-rate seller with floating inputs</button>
+          <button class="sc-btn" data-sc="wine" type="button">Dinner host who bought 1 bottle for tonight</button>
+          <button class="sc-btn" data-sc="pension" type="button">CPI-indexed pension (inflation)</button>
+          <button class="sc-btn" data-sc="bond" type="button">Long-dated fixed-rate bond (interest rates)</button>
+        </div>
+        <div class="sc-out" id="scOut"></div>
+      </div>
+
+      <h3>Key Takeaways</h3>
+      <ul>
+        <li>Long and short denote directional P&amp;L exposure.</li>
+        <li>Exposure differs from legal ownership or transaction labels.</li>
+        <li>Pricing terms define economic exposure.</li>
+        <li>Time defines when exposure starts and ends.</li>
+        <li>Manage risk in exposure space, not trade count.</li>
+      </ul>
+    </section>
+
+    <!-- Section 8: Mastery Check -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // Text-size toggle (module_ls_font_size)
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_ls_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_ls_font_size') || '18');
+
+      // Mobile sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // Progress checkboxes (module_ls_chk_ls1 .. ls8)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_ls_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_ls_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // Interactive Exposure Classifier
+      var scData = {
+        catering: { badge: 'SHORT', cls: 'sc-badge-short', text: 'Higher wheat prices raise input costs against locked revenue, cutting profit.' },
+        rsu: { badge: 'LONG', cls: 'sc-badge-long', text: 'Rising employer share price lifts total compensation value directly.' },
+        floating: { badge: 'BALANCED', cls: 'sc-badge-bal', text: 'Both sides reprice with the market, leaving minimal directional sensitivity outside timing lags.' },
+        wine: { badge: 'BALANCED', cls: 'sc-badge-bal', text: 'Buying one bottle offsets tonight’s one-bottle obligation and clears net exposure.' },
+        pension: { badge: 'LONG', cls: 'sc-badge-long', text: 'Index-linked payouts climb when inflation prints higher.' },
+        bond: { badge: 'SHORT', cls: 'sc-badge-short', text: 'Rising interest rates reduce the mark-to-market price of fixed-rate debt.' }
+      };
+      var scOut = document.getElementById('scOut');
+      var scBtns = document.querySelectorAll('#scGrid .sc-btn');
+      function showScenario(key) {
+        var d = scData[key] || scData.catering;
+        if (scOut) {
+          scOut.innerHTML = '<span class="sc-badge ' + d.cls + '">' + d.badge + '</span>' + d.text;
+        }
+        scBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-sc') === key);
+        });
+      }
+      scBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showScenario(btn.getAttribute('data-sc'));
+        });
+      });
+      showScenario('catering');
+
+      // 4-question Mastery Check
+      var questions = [
+        {
+          q: '1. What defines LONG and SHORT in risk terms?',
+          opts: [
+            'Economic P&L sensitivity: LONG benefits when price rises; SHORT benefits when price falls.',
+            'Legal title: buying always equals LONG; selling always equals SHORT.',
+            'Holding physical inventory inside a warehouse.'
+          ],
+          ans: 0,
+          exp: 'Ownership and delivery are mechanics; P&L response to price defines exposure.'
+        },
+        {
+          q: '2. A dinner host needs 1 bottle of wine tonight and buys 1 bottle. What is their net wine exposure?',
+          opts: [
+            'LONG wine',
+            'SHORT wine',
+            'Balanced'
+          ],
+          ans: 2,
+          exp: 'Buying one bottle removed the one-bottle obligation rather than adding directional risk.'
+        },
+        {
+          q: '3. An endowment holds growth assets against fixed long-dated liabilities. Which exposure is it carrying?',
+          opts: [
+            'LONG growth assets, SHORT deflation, SHORT liquidity stress.',
+            'Purely neutral because liabilities offset assets automatically.',
+            'LONG deflation and LONG liquidity stress.'
+          ],
+          ans: 0,
+          exp: 'Fixed liabilities stay sticky in deflation and stress while fluctuating growth assets drop.'
+        },
+        {
+          q: '4. What is the One-Question Test for classifying any position?',
+          opts: [
+            '"Did I execute a buy or a sell ticket?"',
+            '"If price goes up tomorrow, do I make or lose money?"',
+            '"Who legally holds title on the balance sheet?"'
+          ],
+          ans: 1,
+          exp: 'If higher price makes money, you are LONG; if it loses money, you are SHORT; if unchanged, Balanced.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

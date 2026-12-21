@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Macro &amp; Rates for the Non-Economist</title>
+  <style>
+    /* Design tokens and blueprint grid surface */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 60px top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Fixed 280px left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 3px;
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main reading column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 940px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 34px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.42rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    h3 { font-size: 1.08rem; margin: 20px 0 8px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 30px;
+      margin-bottom: 26px;
+    }
+    .sec-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 18px 0;
+    }
+    .callout strong { color: var(--accent); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 0.98rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.92rem; }
+    .mini-card ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.9rem; }
+
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 580px; }
+    th, td { border: 1px solid var(--border); padding: 11px 13px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; color: var(--ink); }
+
+    .svg-wrap {
+      margin: 20px 0;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 620px; }
+
+    /* Interactive Macro Regime Switcher */
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 1rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 18px;
+    }
+    .regime-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .regime-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 13px;
+    }
+    .regime-item strong {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .regime-item span { font-size: 0.9rem; color: var(--ink); }
+
+    /* Mastery Check Quiz */
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Macro &amp; Rates — Practitioner's Guide</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 10</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="m0" /><a href="#sec0">0. How Macro Enters Markets</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="m1" /><a href="#sec1">1. Interest Rates: Gravitational Field</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="m2" /><a href="#sec2">2. Central Banks Without Mythology</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="m3" /><a href="#sec3">3. Inflation as a Regime Variable</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="m4" /><a href="#sec4">4. FX: Relative Macro in Motion</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="m5" /><a href="#sec5">5. Macro → Asset Transmission</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="m6" /><a href="#sec6">6. Macro Regimes</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="m7" /><a href="#sec7">7. Why Macro Forecasting Fails</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="m8" /><a href="#sec8">8. Macro Inside a CTA Pod</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="m9" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Special Module — Macroeconomics for CTA &amp; Risk-Premia Pods</div>
+      <h1>Macro &amp; Rates for the Non-Economist</h1>
+      <p>Macroeconomics for systematic, CTA, and risk-premia analysts starts with market transmission, not textbook theory. The objective is tradeable intuition: how constraints reprice across curves, currencies, equities, commodities, credit, and volatility without relying on point forecasts.</p>
+    </div>
+
+    <!-- MODULE 0 -->
+    <section class="card" id="sec0">
+      <div class="sec-num">Module 00</div>
+      <h2>How Macro Enters Markets</h2>
+      <p>Macro data does not move prices directly. Economic releases alter constraints and shift probability distributions. Actual price action happens when positioning, liquidity, convexity, and risk limits react to those new constraints.</p>
+      <p>A surprise only matters relative to what the market already expected. A strong GDP print that confirms consensus rarely moves a tick, whereas a slightly firmer inflation number that forces a central bank to hold rates higher triggers immediate repricing across levered books.</p>
+      <p>Economic narratives lag price action and explain moves in hindsight. On a desk, reaction functions and regime shifts carry far more weight than headline GDP growth. Systematic signals capture those transitions cleanly because they respond to realized price and constraint changes without anchoring to yesterday's story.</p>
+    </section>
+
+    <!-- MODULE 1 -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Module 01</div>
+      <h2>Interest Rates: The Gravitational Field</h2>
+      <p>An interest rate is the price of time. It sets the discount factor applied to every future cash flow across every asset class. Embedded inside any yield are three components: time preference, inflation compensation, and risk compensation depending on the issuer.</p>
+      <p>Three distinctions prevent common desk errors: nominal versus real rates (before and after inflation), risk-free versus risky discounting (sovereign base rate versus credit spread), and policy rates versus market rates (overnight central bank targets versus traded yields). Treat rates as constraints on valuation and leverage rather than economic forecasts.</p>
+
+      <h3>The Yield Curve as a State Variable</h3>
+      <p>The yield curve is a snapshot of the market's active constraint set, decomposed along three dimensions:</p>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>Level</h4>
+          <p>The overall cost of capital across maturities. Higher levels tighten valuation multiples and raise funding costs everywhere.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Slope</h4>
+          <p>The tension between near-term policy tightness and longer-run growth or inflation expectations. Drives curve trades and carry.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Curvature</h4>
+          <p>Uncertainty around the policy path and term premium distribution. Shows up clearly in the belly relative to the wings.</p>
+        </div>
+      </div>
+
+      <h3>Who Controls Which Part of the Curve</h3>
+      <p>Saying "rates moved up" without specifying the tenor creates immediate confusion. Central banks control short-end rates through policy; markets control long-end risk premia.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yield curve segments diagram showing Front End 0-2y, Belly 2-7y, and Long End 10y+ control">
+          <!-- Segment background zones -->
+          <rect x="64" y="34" width="196" height="176" fill="#EFF6FF" />
+          <rect x="260" y="34" width="210" height="176" fill="#FFFBEB" />
+          <rect x="470" y="34" width="250" height="176" fill="#F0FDF4" />
+
+          <!-- Dividers -->
+          <line x1="260" y1="34" x2="260" y2="210" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="5 4" />
+          <line x1="470" y1="34" x2="470" y2="210" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="5 4" />
+
+          <!-- Axes -->
+          <line x1="64" y1="210" x2="720" y2="210" stroke="#111827" stroke-width="2" />
+          <line x1="64" y1="34" x2="64" y2="210" stroke="#111827" stroke-width="2" />
+
+          <!-- Yield Curve Line -->
+          <path d="M 80 172 C 150 156, 220 132, 260 120 C 330 100, 410 88, 470 80 C 560 68, 635 64, 706 60"
+                fill="none" stroke="#1E3A5F" stroke-width="3.5" stroke-linecap="round" />
+
+          <!-- Anchor dots -->
+          <circle cx="162" cy="150" r="5" fill="#1E3A5F" />
+          <circle cx="365" cy="94" r="5" fill="#92400E" />
+          <circle cx="595" cy="65" r="5" fill="#166534" />
+
+          <!-- Labels inside zones -->
+          <text x="162" y="58" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A5F">Front End (0–2y)</text>
+          <text x="162" y="78" text-anchor="middle" font-size="12" fill="#111827">Central bank policy</text>
+          <text x="162" y="95" text-anchor="middle" font-size="11.5" fill="#4B5563">Reaction functions</text>
+
+          <text x="365" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">Belly (2–7y)</text>
+          <text x="365" y="158" text-anchor="middle" font-size="12" fill="#111827">Hybrid zone</text>
+          <text x="365" y="175" text-anchor="middle" font-size="11.5" fill="#4B5563">Growth, credibility, path vol</text>
+
+          <text x="595" y="114" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">Long End (10y+)</text>
+          <text x="595" y="134" text-anchor="middle" font-size="12" fill="#111827">Market risk premia</text>
+          <text x="595" y="151" text-anchor="middle" font-size="11.5" fill="#4B5563">Inflation, fiscal, term premium</text>
+
+          <!-- Axis labels -->
+          <text x="162" y="232" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">Short Maturity</text>
+          <text x="365" y="232" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">Intermediate</text>
+          <text x="595" y="232" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">Long Maturity</text>
+          <text x="392" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A5F">Central banks control rates · Markets control risk premia</text>
+        </svg>
+      </div>
+
+      <h3>Transmission &amp; Risk Premia</h3>
+      <ul>
+        <li><strong>Equities:</strong> Duration sensitivity and equity risk premium repricing drive growth versus value rotations.</li>
+        <li><strong>FX:</strong> Rate differentials set carry; policy divergence builds sustained directional trends.</li>
+        <li><strong>Commodities:</strong> Financing rates raise storage costs, influencing destocking and backwardation versus contango roll.</li>
+        <li><strong>Volatility:</strong> Low, stable rates encourage vol selling; rising or uncertain rates reprice convexity higher.</li>
+        <li><strong>Risk Premia:</strong> Sustained rate regimes fuel Trend; tightening cycles break Carry asymmetrically; relative rate shifts reshuffle Cross-Sectional Momentum rankings; rate uncertainty expands Volatility surfaces.</li>
+      </ul>
+
+      <div class="callout">
+        <strong>CTA Pod Checklist (Before Interpreting Any Macro Move):</strong>
+        <ol style="margin:8px 0 0; padding-left:20px;">
+          <li>Which part of the curve moved?</li>
+          <li>Was it expected or a surprise?</li>
+          <li>Did it change constraints or probabilities materially?</li>
+          <li>Which risk premia are directly impacted?</li>
+          <li>Does this affect direction, or only risk sizing?</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- MODULE 2 -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Module 02</div>
+      <h2>Central Banks Without Mythology</h2>
+      <p>Central banks act as adaptive institutions operating under constraints, reacting to markets just as much as markets react to them. Treating speeches as infallible forecasts obscures where policy actually has leverage and where it breaks.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>What Central Banks Control</h4>
+          <ul>
+            <li>Policy rate (overnight / corridor)</li>
+            <li>Banking-system liquidity conditions</li>
+            <li>Front-end expectations through signaling</li>
+            <li>Near-term funding and volatility suppression</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>What They Cannot Control</h4>
+          <ul>
+            <li>Exact inflation outcomes</li>
+            <li>Long-end yields indefinitely</li>
+            <li>Sustained FX levels against fundamentals</li>
+            <li>Asset prices once leverage overwhelms policy</li>
+          </ul>
+        </div>
+      </div>
+
+      <p>Loss of control shows up first in curve steepening, currency pressure, and volatility expansion. What matters most is the <strong>reaction function</strong>—the implicit rule linking inflation, growth, and financial stability to policy action. Markets trade shifts in that reaction function, not rehearsed phrasing.</p>
+      <p><strong>Forward guidance</strong> operates primarily as a volatility-control tool, compressing front-end uncertainty until credibility erodes or a regime shift forces abandonment. <strong>Balance sheet operations</strong> alter duration supply and compress term premia, shifting who can afford to hold risk. Liquidity differs from money supply: price jumps occur when constrained liquidity collides with crowded positioning.</p>
+      <p>For risk premia: policy persistence sustains Trend while reversals ignite new trends; stable policy supports Carry while tightening breaks it; divergent paths reshuffle Cross-Sectional Momentum; credible guidance suppresses Volatility Premia until uncertainty forces abrupt repricing.</p>
+    </section>
+
+    <!-- MODULE 3 -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Module 03</div>
+      <h2>Inflation as a Regime Variable</h2>
+      <p>Inflation matters as a structural constraint rather than monthly CPI noise or a mechanical money-supply formula. It operates as a <strong>distributional shock</strong>—transferring wealth between creditors and debtors, labor and capital, domestic and foreign holders—before it even reprices assets.</p>
+      <p>Separate realized prints from expected inflation. Realized inflation creates political pressure; expected inflation anchors long-end yields, FX risk premia, and volatility surfaces. Desks that fixate on backward-looking releases miss expectation drift.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Demand-Pull</h4>
+          <p>Strong growth drives prices higher. Policy tightening retains traction and cross-asset correlations remain relatively stable.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Cost-Push</h4>
+          <p>Energy, supply-chain, or wage pressures push costs up. Policy faces painful trade-offs and market volatility climbs.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Supply Shocks</h4>
+          <p>Exogenous physical constraints limit output. Rate hikes have weak traction while real-asset trends persist strongly.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Fiscal Dominance</h4>
+          <p>Inflation and deficits fully constrain policy. Long-end rates lose their anchor; FX and commodities lead transmission.</p>
+        </div>
+      </div>
+
+      <p>Inflation breaks equity-bond diversification by flipping correlation positive, turning balanced portfolios into concentrated risk during drawdowns. Trend thrives in commodities, FX, and rates; Carry faces sharp negative skew during tightening; Cross-Sectional Momentum benefits from dispersion; and Vol selling becomes structurally hazardous as convexity reprices.</p>
+    </section>
+
+    <!-- MODULE 4 -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Module 04</div>
+      <h2>FX: Relative Macro in Motion</h2>
+      <p>Every FX pair prices two balance sheets and two policy regimes against each other with no absolute valuation anchor. You never own a standalone currency; you own one policy path relative to another. In emerging markets and stressed economies, FX acts as the primary release valve, absorbing macro shocks before domestic rates or fiscal policy adjust.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hierarchy Rank</th>
+              <th>Driver</th>
+              <th>Market Mechanism</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Primary</strong></td>
+              <td>Rate Differentials</td>
+              <td>Policy rates, expected paths, and real rate spreads drive carry and trends.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Secondary</strong></td>
+              <td>Capital Flows</td>
+              <td>Portfolio allocations, hedging demand, and reserve management move price directly.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Regime</strong></td>
+              <td>Risk Regimes</td>
+              <td>Risk-on/risk-off shifts, volatility spikes, and dollar funding stress trigger sudden unwinds.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Structural</strong></td>
+              <td>Balance of Payments</td>
+              <td>Slow-moving backdrop; rarely times entries, mainly bites during acute stress.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Discretionary FX macro fails frequently because expectations shift faster than data, multiple equilibria coexist, and positioning reversals are violent. Systematic FX works cleanly: Carry captures transparent rate yield, Trend rides persistent policy divergence, Cross-Sectional Momentum ranks a liquid universe cleanly, and Vol Premia respond directly to funding stress. Drop common myths such as using purchasing power parity (PPP) for timing or short-term trade balances for directional calls.</p>
+    </section>
+
+    <!-- MODULE 5 -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Module 05</div>
+      <h2>Macro → Asset Transmission Map</h2>
+      <p>Macro constraints propagate recursively across asset classes rather than in isolated straight lines. Once feedback loops engage, regime transitions accelerate quickly.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Macro to asset transmission map from Rates to Equities, FX, Commodities, Volatility, and Credit with feedback loops">
+          <defs>
+            <marker id="mArr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+              <path d="M0,0 L0,7 L8,3.5 z" fill="#1E3A5F" />
+            </marker>
+            <marker id="mArrDash" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+              <path d="M0,0 L0,7 L8,3.5 z" fill="#991B1B" />
+            </marker>
+          </defs>
+
+          <!-- Center top: Rates -->
+          <rect x="305" y="18" width="150" height="58" rx="8" fill="#1E3A5F" stroke="#111827" stroke-width="2" />
+          <text x="380" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">RATES</text>
+          <text x="380" y="64" text-anchor="middle" font-size="11.5" fill="#E5E7EB">Primary Constraint</text>
+
+          <!-- Outgoing arrows from Rates to 5 assets -->
+          <line x1="315" y1="76" x2="88" y2="128" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#mArr)" />
+          <line x1="345" y1="76" x2="234" y2="128" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#mArr)" />
+          <line x1="380" y1="76" x2="380" y2="128" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#mArr)" />
+          <line x1="415" y1="76" x2="526" y2="128" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#mArr)" />
+          <line x1="445" y1="76" x2="672" y2="128" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#mArr)" />
+
+          <!-- 5 Asset Class Boxes -->
+          <rect x="20" y="132" width="132" height="58" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5" />
+          <text x="86" y="157" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E3A5F">Equities</text>
+          <text x="86" y="176" text-anchor="middle" font-size="11" fill="#4B5563">Discounting &amp; ERP</text>
+
+          <rect x="168" y="132" width="132" height="58" rx="6" fill="#F0FDF4" stroke="#166534" stroke-width="1.5" />
+          <text x="234" y="157" text-anchor="middle" font-size="13.5" font-weight="700" fill="#166534">FX</text>
+          <text x="234" y="176" text-anchor="middle" font-size="11" fill="#4B5563">Carry &amp; Divergence</text>
+
+          <rect x="314" y="132" width="132" height="58" rx="6" fill="#FFFBEB" stroke="#92400E" stroke-width="1.5" />
+          <text x="380" y="157" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400E">Commodities</text>
+          <text x="380" y="176" text-anchor="middle" font-size="11" fill="#4B5563">Financing &amp; Carry</text>
+
+          <rect x="460" y="132" width="132" height="58" rx="6" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5" />
+          <text x="526" y="157" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991B1B">Volatility</text>
+          <text x="526" y="176" text-anchor="middle" font-size="11" fill="#4B5563">Convexity Pricing</text>
+
+          <rect x="606" y="132" width="134" height="58" rx="6" fill="#F3F4F6" stroke="#111827" stroke-width="1.5" />
+          <text x="673" y="157" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">Credit</text>
+          <text x="673" y="176" text-anchor="middle" font-size="11" fill="#4B5563">Funding Stress</text>
+
+          <!-- Feedback loop return bar -->
+          <path d="M 86 190 L 86 226 L 673 226 L 673 190" fill="none" stroke="#991B1B" stroke-width="1.8" stroke-dasharray="6 4" />
+          <path d="M 234 190 L 234 226" fill="none" stroke="#991B1B" stroke-width="1.6" stroke-dasharray="6 4" />
+          <path d="M 380 190 L 380 226" fill="none" stroke="#991B1B" stroke-width="1.6" stroke-dasharray="6 4" />
+          <rect x="235" y="213" width="290" height="24" rx="4" fill="#FEF2F2" stroke="#991B1B" stroke-width="1" />
+          <text x="380" y="229" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">Recursive Feedback → Inflation &amp; Policy Constraints</text>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Rates → Equities</h4>
+          <p>Higher discount rates compress long-duration valuations before earnings even slow. Growth versus value moves are duration math first, story second.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Rates → FX</h4>
+          <p>Differentials drive carry; divergent policy paths create multi-quarter trends. In EM, FX absorbs macro pressure ahead of domestic debt.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Rates → Commodities</h4>
+          <p>Higher financing costs discourage holding physical inventory, driving destocking and reshaping backwardation versus contango roll yields.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Rates → Volatility &amp; Credit</h4>
+          <p>Policy uncertainty reprices convexity abruptly, breaking short-vol books. Credit spreads widen and liquidity dries up before defaults materialize.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 6 -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Module 06</div>
+      <h2>Macro Regimes: The Only Tradeable Macro</h2>
+      <p>The same economic release produces opposite price reactions depending on the active regime. Replace forecasting with state-dependent classification: detect the regime, confirm via price and correlation behavior, and size accordingly.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Macro Regime Switcher</div>
+        <div class="tabs" id="regimeTabs" role="tablist">
+          <button class="tab-btn active" data-reg="disinfl" type="button">Disinflationary Growth</button>
+          <button class="tab-btn" data-reg="infl" type="button">Inflationary Growth</button>
+          <button class="tab-btn" data-reg="stag" type="button">Stagflation</button>
+          <button class="tab-btn" data-reg="defl" type="button">Deflationary Contraction</button>
+        </div>
+        <div class="tab-panel" id="regimePanel"></div>
+      </div>
+
+      <p>Most outsized P&amp;L occurs during messy <strong>regime transitions</strong> rather than calm steady states. Watch for four early warnings: binding policy constraints, correlation instability, volatility term-structure distortion, and FX stress surfacing ahead of domestic assets.</p>
+      <p><strong>Five Regime Diagnostics:</strong> Is policy constrained? Are correlations stable or unstable? Is vol term structure normal or inverted? Is FX absorbing stress? Are trends accelerating or failing?</p>
+    </section>
+
+    <!-- MODULE 7 -->
+    <section class="card" id="sec7">
+      <div class="sec-num">Module 07</div>
+      <h2>Why Macro Forecasting Fails</h2>
+      <p>Macro systems behave non-linearly: small shocks trigger feedback loops and regime breaks. Forecasting assumes stability while markets reward adaptation.</p>
+      <ul>
+        <li><strong>Point forecasts:</strong> Create false precision without capturing tail outcomes.</li>
+        <li><strong>Linear extrapolation:</strong> Works inside calm regimes and blows up at transitions.</li>
+        <li><strong>Narrative anchoring:</strong> Substitutes neat stories for constraint mechanics.</li>
+        <li><strong>Ignoring positioning:</strong> Markets move when crowded limits break, not when forecasts prove "right."</li>
+      </ul>
+      <p>Being correct on data matters zero if consensus already priced it. Replace forecasts with <strong>scenario ranges</strong> focused on tails, <strong>asymmetry analysis</strong> locating convexity and failure points, and <strong>systematic exposure</strong> that lets price express active regimes without discretionary overrides.</p>
+    </section>
+
+    <!-- MODULE 8 -->
+    <section class="card" id="sec8">
+      <div class="sec-num">Module 08</div>
+      <h2>Macro Inside a CTA Pod</h2>
+      <p>Inside a systematic CTA or risk-premia pod, macro acts strictly as a risk lens and regime classifier. It never generates directional trades and never overrides live signals.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Allowed (Risk Lens)</th>
+              <th>Not Allowed (Alpha Override)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Scaling portfolio risk tighter in unstable regimes and looser in calm ones</td>
+              <td>Calling tops, bottoms, or turning points</td>
+            </tr>
+            <tr>
+              <td>Setting drawdown expectations (shape, speed, correlation clustering)</td>
+              <td>Forcing exits against active systematic signals</td>
+            </tr>
+            <tr>
+              <td>Adjusting strategy weights (Trend vs. Carry vs. Vol premia)</td>
+              <td>Delaying valid entries "until macro clarity arrives"</td>
+            </tr>
+            <tr>
+              <td>Explaining outcomes post-hoc and contextualizing stakeholder updates</td>
+              <td>Enforcing a "house macro view" across independent pods</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>Governance rule:</strong> Ask whether a pod can survive politically if it profits while the house macro narrative is wrong. If not, diversification is already broken.</p>
+
+      <div class="callout">
+        <strong>5-Question Risk Meeting Checklist:</strong>
+        <ol style="margin:8px 0 0; padding-left:20px;">
+          <li>Are constraints tightening or loosening?</li>
+          <li>Are probabilities shifting materially?</li>
+          <li>Are correlations stable?</li>
+          <li>Is volatility repricing?</li>
+          <li>Does this affect risk sizing, not signals?</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- OUTCOME & MASTERY CHECK -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Outcome &amp; Assessment</div>
+      <h2>Mastery Check</h2>
+      <p>Macro acts as a map of constraints within which markets move, not a crystal ball. Test your grasp of curve control, forward guidance, inflation regimes, FX hierarchy, and pod governance below.</p>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // Text-size toggle (module_macro_font_size)
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_macro_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_macro_font_size') || '18');
+
+      // Responsive sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // Progress checkboxes (module_macro_chk_m0 .. m9)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_macro_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_macro_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // Interactive 4-Regime Macro Switcher
+      var regimeData = {
+        disinfl: {
+          title: 'Disinflationary Growth',
+          policy: 'Accommodative or neutral policy; predictable reaction function.',
+          corr: 'Stable correlations; equity-bond diversification works.',
+          vol: 'Low, compressed volatility across rates and equities.',
+          trend: 'Persistent but smoother trends across risk assets.',
+          carry: 'Thrives under low funding stress and steady curves.',
+          xsec: 'Moderate dispersion; steady relative rankings.',
+          volprem: 'Vol selling performs consistently.'
+        },
+        infl: {
+          title: 'Inflationary Growth',
+          policy: 'Active tightening cycle; policy reacts to upside price surprises.',
+          corr: 'Correlations begin shifting as rates pressure valuations.',
+          vol: 'Intermittent volatility repricing around policy prints.',
+          trend: 'Strong directional trends in rates, FX, and commodities.',
+          carry: 'Increasingly fragile as tightening elevates crash risk.',
+          xsec: 'Rising dispersion between inflation beneficiaries and losers.',
+          volprem: 'Short vol carries growing asymmetric drawdown risk.'
+        },
+        stag: {
+          title: 'Stagflation',
+          policy: 'Policy severely constrained between weak growth and high inflation.',
+          corr: 'Correlation breakdown; equity-bond diversification fails.',
+          vol: 'Clustered, elevated volatility with frequent regime gaps.',
+          trend: 'Commodities and FX trends dominate portfolio returns.',
+          carry: 'Highly vulnerable to sharp negative-skew unwinds.',
+          xsec: 'High cross-asset dispersion strengthens ranking signals.',
+          volprem: 'Vol selling structurally dangerous; long convexity helps.'
+        },
+        defl: {
+          title: 'Deflationary Contraction',
+          policy: 'Rapid easing and emergency liquidity support.',
+          corr: 'Correlations spike toward 1.0 across risk assets; flight to safety.',
+          vol: 'Sharp volatility spikes and inverted term structures.',
+          trend: 'Strong moves in long rates, flight-to-quality FX, and short equities.',
+          carry: 'Violent liquidation crashes as funding freezes.',
+          xsec: 'Defensive vs. cyclical dispersion spikes abruptly.',
+          volprem: 'Convexity reprices violently higher during liquidity stress.'
+        }
+      };
+
+      var regimePanel = document.getElementById('regimePanel');
+      var regimeBtns = document.querySelectorAll('#regimeTabs .tab-btn');
+      function showRegime(key) {
+        var r = regimeData[key] || regimeData.disinfl;
+        if (regimePanel) {
+          regimePanel.innerHTML =
+            '<strong>' + r.title + '</strong>' +
+            '<div class="regime-grid">' +
+              '<div class="regime-item"><strong>Policy Stance</strong><span>' + r.policy + '</span></div>' +
+              '<div class="regime-item"><strong>Correlations</strong><span>' + r.corr + '</span></div>' +
+              '<div class="regime-item"><strong>Volatility Env</strong><span>' + r.vol + '</span></div>' +
+              '<div class="regime-item"><strong>Trend</strong><span>' + r.trend + '</span></div>' +
+              '<div class="regime-item"><strong>Carry</strong><span>' + r.carry + '</span></div>' +
+              '<div class="regime-item"><strong>X-Sec Momentum</strong><span>' + r.xsec + '</span></div>' +
+              '<div class="regime-item"><strong>Vol Premia</strong><span>' + r.volprem + '</span></div>' +
+            '</div>';
+        }
+        regimeBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-reg') === key);
+        });
+      }
+      regimeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showRegime(btn.getAttribute('data-reg'));
+        });
+      });
+      showRegime('disinfl');
+
+      // 5-question Mastery Check
+      var questions = [
+        {
+          q: '1. Which forces primarily control the front end (0–2y) versus the long end (10y+) of the yield curve?',
+          opts: [
+            'Central banks and reaction functions control the front end; inflation risk, fiscal credibility, and term premia control the long end.',
+            'Markets control the front end exclusively; central banks permanently fix the 30-year yield.',
+            'Equity earnings forecasts control the entire curve equally.'
+          ],
+          ans: 0,
+          exp: 'Central banks control short-end rates through policy; markets control long-end risk premia.'
+        },
+        {
+          q: '2. What is the primary market function of central bank forward guidance?',
+          opts: [
+            'Guaranteeing exact inflation prints 24 months ahead.',
+            'Suppressing front-end uncertainty and volatility rather than setting exact direction.',
+            'Fixing exchange rates permanently against major peers.'
+          ],
+          ans: 1,
+          exp: 'Forward guidance prices volatility more than direction by anchoring short-end expectations.'
+        },
+        {
+          q: '3. In which inflation regime does policy face full constraint, causing long-end rates to lose their anchor while FX and commodities lead transmission?',
+          opts: [
+            'Demand-pull inflation.',
+            'Fiscal dominance.',
+            'Disinflationary growth.'
+          ],
+          ans: 1,
+          exp: 'Under fiscal dominance, inflation and deficits constrain policy fully and un-anchor long yields.'
+        },
+        {
+          q: '4. According to the FX driver hierarchy, which factor ranks highest in driving currency moves?',
+          opts: [
+            'Long-term purchasing power parity (PPP) valuation.',
+            'Short-term trade balances.',
+            'Rate differentials (policy rates, expected paths, and real rate spreads).'
+          ],
+          ans: 2,
+          exp: 'Rate differentials sit at the top of the FX hierarchy, driving both carry and policy-divergence trends.'
+        },
+        {
+          q: '5. What is the proper role of macro inside a systematic CTA or risk-premia pod?',
+          opts: [
+            'Overriding live signals whenever a house macro narrative disagrees.',
+            'Adjusting risk sizing, setting drawdown expectations, and explaining outcomes post-hoc.',
+            'Generating discretionary top-and-bottom calls for single markets.'
+          ],
+          ans: 1,
+          exp: 'Macro informs risk, regime classification, and survivability—it never overrides systematic signals.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
