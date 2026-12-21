@@ -73,13 +73,63 @@ jobs:
                   fh.write(content)
 
           cards = []
+          categories = [
+              ("Core Analytics Course", re.compile(r"^module_[a-h]_")),
+              ("Optional Topics", re.compile(
+                  r"^(factors_risk_premia|macro_rates|optional_module_|special_module_)"
+              )),
+              ("Asset Class Specific", re.compile(
+                  r"^(agricultural_commodities|base_metals|petroleum_primer|primer_to_petroleo)"
+              )),
+          ]
+          grouped_files = {name: [] for name, _ in categories}
+          ungrouped_files = []
           for f in files:
-              with open(f, "r", encoding="utf-8", errors="ignore") as fh:
-                  content = fh.read()
-              m = re.search(r"<title>(.*?)</title>", content, re.S | re.I)
-              title = html.unescape(m.group(1).strip()) if m else f[:-5].replace("_", " ").title()
-              title = re.sub(r"\s*[—–-]\s*Analyst Desk Manual\s*$", "", title, flags=re.I)
-              cards.append(f'  <a class="card" href="./{html.escape(f)}">{html.escape(title)}</a>')
+              for name, pattern in categories:
+                  if pattern.search(f):
+                      grouped_files[name].append(f)
+                      break
+              else:
+                  ungrouped_files.append(f)
+
+          if ungrouped_files:
+              grouped_files["Other Courseware"] = ungrouped_files
+
+          for name, _ in categories:
+              grouped_files[name].sort()
+          asset_order = {
+              "agricultural_commodities": 0,
+              "primer_to_petroleo": 1,
+              "petroleum_primer": 2,
+              "base_metals": 3,
+          }
+          grouped_files["Asset Class Specific"].sort(
+              key=lambda f: next(
+                  (order for prefix, order in asset_order.items() if f.startswith(prefix)),
+                  len(asset_order),
+              )
+          )
+
+          for name, category_files in grouped_files.items():
+              category_cards = []
+              for f in category_files:
+                  with open(f, "r", encoding="utf-8", errors="ignore") as fh:
+                      content = fh.read()
+                  m = re.search(r"<title>(.*?)</title>", content, re.S | re.I)
+                  title = html.unescape(m.group(1).strip()) if m else f[:-5].replace("_", " ").title()
+                  title = re.sub(r"\s*[—–-]\s*Analyst Desk Manual\s*$", "", title, flags=re.I)
+                  category_cards.append(
+                      f'    <a class="card" href="./{html.escape(f)}">{html.escape(title)}</a>'
+                  )
+              grouped_files[name] = category_cards
+
+          for name, _ in categories:
+              if grouped_files[name]:
+                  cards.append(f'  <section>\n    <h2>{html.escape(name)}</h2>\n' +
+                               "\n".join(grouped_files[name]) + "\n  </section>")
+          if grouped_files.get("Other Courseware"):
+              cards.append('  <section>\n    <h2>Other Courseware</h2>\n' +
+                           "\n".join(grouped_files["Other Courseware"]) + "\n  </section>")
 
           page = f"""<!DOCTYPE html>
           <html lang="en">
@@ -90,6 +140,7 @@ jobs:
             <style>
               body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FAFAF9; color: #111827; max-width: 680px; margin: 48px auto; padding: 0 20px; line-height: 1.5; }}
               h1 {{ font-size: 28px; margin-bottom: 24px; }}
+              h2 {{ font-size: 20px; margin: 32px 0 12px; }}
               a.card {{ display: block; padding: 20px 24px; margin-bottom: 16px; background: #FFFFFF; border: 1px solid #D1D5DB; border-radius: 8px; color: #111827; text-decoration: none; font-size: 20px; font-weight: 600; }}
               a.card:hover {{ border-color: #111827; }}
             </style>
