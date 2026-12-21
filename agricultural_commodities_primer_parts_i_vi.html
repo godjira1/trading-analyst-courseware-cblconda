@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agricultural Commodities Primer: Parts I–VI</title>
+<style>
+  :root {
+    --bg: #FAFAF9;
+    --surface: #FFFFFF;
+    --ink: #111827;
+    --muted: #4B5563;
+    --border: #D1D5DB;
+    --border-strong: #9CA3AF;
+    --accent: #1E3A5F;
+    --accent-soft: #EFF6FF;
+    --ok: #166534;
+    --ok-bg: #F0FDF4;
+    --warn: #92400E;
+    --warn-bg: #FFFBEB;
+    --bad: #991B1B;
+    --bad-bg: #FEF2F2;
+    --base-font: 18px;
+    --sidebar-w: 290px;
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: var(--base-font); scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, rgba(17,24,39,0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17,24,39,0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--ink);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 60px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .menu-btn {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+  .font-controls { display: flex; align-items: center; gap: 6px; }
+  .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+  .font-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .font-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .sidebar {
+    position: fixed;
+    top: 60px; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 16px 40px;
+    z-index: 90;
+  }
+  .progress-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 18px;
+  }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 6px;
+  }
+  .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+  .nav-group { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 14px 0 6px 8px; }
+  .nav-list { list-style: none; padding: 0; margin: 0; }
+  .nav-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 6px 8px; border-radius: 6px; margin-bottom: 2px;
+    font-size: 0.85rem; line-height: 1.35;
+  }
+  .nav-item:hover { background: var(--bg); }
+  .nav-item input[type="checkbox"] { margin-top: 2px; width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+  .nav-item a:hover { color: var(--accent); }
+
+  main {
+    margin-left: var(--sidebar-w);
+    margin-top: 60px;
+    padding: 36px 28px 90px;
+    max-width: 920px;
+  }
+
+  .module-header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 20px;
+    margin-bottom: 36px;
+  }
+  .kicker { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 8px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+  h2 { font-size: 1.42rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+  h3 { font-size: 1.12rem; margin: 22px 0 8px; color: var(--ink); }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 7px; }
+
+  .part-banner {
+    background: var(--accent);
+    color: #FFFFFF;
+    padding: 16px 22px;
+    border-radius: 8px;
+    margin: 44px 0 22px;
+  }
+  .part-banner .p-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; font-weight: 700; }
+  .part-banner h2 { color: #FFFFFF; margin: 4px 0 0; font-size: 1.5rem; }
+
+  section.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+  }
+  .sec-num { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+
+  .formula {
+    background: #F3F4F6;
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92rem;
+    margin: 14px 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin: 18px 0;
+  }
+  .callout strong { color: var(--accent); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 16px 0; }
+  .mini-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px 17px;
+  }
+  .mini-card h4 { margin: 0 0 6px; font-size: 0.98rem; color: var(--accent); }
+  .mini-card p { margin: 0; font-size: 0.92rem; }
+
+  .table-wrap { overflow-x: auto; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 560px; }
+  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: #F3F4F6; font-weight: 700; }
+
+  .svg-wrap {
+    margin: 20px 0;
+    padding: 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 580px; }
+
+  .tool-box {
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 18px 0;
+  }
+  .tool-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 12px; color: var(--ink); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tab-btn {
+    padding: 7px 13px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); color: var(--ink); font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tab-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; font-size: 0.94rem; }
+
+  .q-block { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; }
+  .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .q-text { font-weight: 600; margin-bottom: 10px; }
+  .opt-btn {
+    display: block; width: 100%; text-align: left;
+    padding: 10px 14px; margin-bottom: 8px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    font-size: 0.92rem; color: var(--ink); cursor: pointer;
+  }
+  .opt-btn:hover { border-color: var(--accent); }
+  .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+  .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+  .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+  @media (max-width: 860px) {
+    .menu-btn { display: inline-block; }
+    .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+    .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0,0,0,0.12); }
+    main { margin-left: 0; padding: 24px 16px 70px; }
+    section.card { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+    <div class="brand">Agricultural Commodities Primer</div>
+  </div>
+  <div class="font-controls" aria-label="Text size">
+    <span>Text</span>
+    <button class="font-btn" data-size="18" type="button">A</button>
+    <button class="font-btn" data-size="20" type="button">A+</button>
+    <button class="font-btn" data-size="22" type="button">A++</button>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="progress-box">
+    <div class="progress-label"><span>Progress</span><span id="progText">0 / 7</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+  <div class="nav-group">Contents</div>
+  <ul class="nav-list">
+    <li class="nav-item"><input type="checkbox" data-check="ag1" /><a href="#part1">Part I: Complex Overview</a></li>
+    <li class="nav-item"><input type="checkbox" data-check="ag2" /><a href="#part2">Part II: Grains Complex</a></li>
+    <li class="nav-item"><input type="checkbox" data-check="ag3" /><a href="#part3">Part III: Oilseeds &amp; Edible Oils</a></li>
+    <li class="nav-item"><input type="checkbox" data-check="ag4" /><a href="#part4">Part IV: Softs &amp; Industrial Crops</a></li>
+    <li class="nav-item"><input type="checkbox" data-check="ag5" /><a href="#part5">Part V: Livestock &amp; Protein Chain</a></li>
+    <li class="nav-item"><input type="checkbox" data-check="ag6" /><a href="#part6">Part VI: Integration &amp; Metabolism</a></li>
+    <li class="nav-item"><input type="checkbox" data-check="ag7" /><a href="#quiz">Mastery Check</a></li>
+  </ul>
+</aside>
+
+<main>
+  <div class="module-header">
+    <div class="kicker">Combined Courseware — Parts I through VI</div>
+    <h1>Primer on Agricultural Commodities</h1>
+    <p>Agricultural markets operate as a single metabolic system linking solar energy, biological lags, weather cycles, storage economics, biofuel mandates, FX parity, and protein cycles. This consolidated manual preserves the full analytical structure of Parts I–VI in sequential order.</p>
+  </div>
+
+  <!-- ================= PART I ================= -->
+  <div class="part-banner" id="part1">
+    <div class="p-label">Part I</div>
+    <h2>The Structure of the Agricultural Complex</h2>
+  </div>
+
+  <section class="card">
+    <p>Unlike metals or energy, the Ag Complex is shaped by biological cycles, climatic variability, storage and spoilage limitations, intensive policy intervention, and entrenched consumption patterns. Across grains, oilseeds, edible oils, softs, and livestock, each component feeds into another through substitution, conversion, or logistics.</p>
+
+    <h3>1. Biological Lags: The First Structural Constraint</h3>
+    <p>Supply follows the biological calendar, not industrial flexibility. A farmer planting soybeans in May will not know the final yield until September. A rancher expanding a cattle herd will not see new animals reach slaughter weight for more than a year. These lags make short-run supply inherently inelastic, forcing price to absorb drought, pests, floods, or policy shocks violently.</p>
+
+    <h3>2. Weather and Climate: The Second Structural Pillar</h3>
+    <p>Temperature, rainfall, humidity, sunlight, and extreme events govern both yield and quality. Major production concentrations create predictable pockets of seasonal risk: the US Midwest (grains), Brazil (soybeans), Indonesia and Malaysia (palm oil), and West Africa (cocoa). Cyclical phenomena such as El Niño and La Niña shift global rainfall bands—often mattering more than interest rates, GDP, or macro variables for near-term supply.</p>
+
+    <h3>3. Storage and Cost of Carry</h3>
+    <p>Agricultural commodities spoil. Storage incurs unavoidable warehouse fees, shrinkage, infestation, insurance, and financing costs—together forming the <strong>cost of carry</strong>. Abundant supply and ample storage push the forward curve into <strong>contango</strong> (deferred &gt; nearby). Tight supply or scarce stocks invert the curve into <strong>backwardation</strong>.</p>
+
+    <h3>4. Substitution, Conversion, and Interdependence</h3>
+    <p>Shocks transmit across value chains and substitution loops: corn feeds people, livestock, or ethanol refineries; soybeans crush into meal and oil for animals and biofuels; palm oil competes with diesel and other vegetable oils; wheat shifts into feed when corn becomes expensive.</p>
+
+    <h3>5. Policy and Currency Effects</h3>
+    <p>Major producers routinely deploy export bans, import quotas, minimum support prices, biofuel mandates, and strategic reserve releases—often moving prices more abruptly than weather. Because global trade is priced in USD, exporter currencies (BRL for soybeans, MYR for palm oil, INR for Indian rice competitiveness) are inseparable from balance-sheet analysis.</p>
+
+    <h3>6. The Common Math of Agricultural Markets</h3>
+    <div class="formula">Yield (t/ha) = Total Harvest (tonnes) / Area Harvested (hectares)</div>
+    <div class="formula">Stocks-to-Use Ratio (S/U) = Ending Stocks / Total Use</div>
+    <div class="formula">Crush Margin = (Value of Outputs) − (Cost of Input)</div>
+    <p>Lower S/U indicates tighter inventories and higher volatility. Processing margins—soybean crush (meal + oil − beans), sugarcane crush (sugar + ethanol − cane), and cocoa grind (butter + powder − beans)—guide planting, processing rates, and futures spreads.</p>
+
+    <h3>7. How to Read the Ag Complex as a System</h3>
+    <ol>
+      <li><strong>Stocks &amp; balance sheets:</strong> Assess tightness or comfort first.</li>
+      <li><strong>Weather &amp; climate:</strong> Check whether key producing regions face normal conditions or stress.</li>
+      <li><strong>Policy &amp; FX:</strong> Monitor export bans, tariffs, mandates, and currency shifts.</li>
+      <li><strong>Curves &amp; spreads:</strong> Watch calendar and inter-commodity spreads for emerging tension.</li>
+      <li><strong>Macro context:</strong> Layer in energy, interest rates, freight, and global allocator risk appetite.</li>
+    </ol>
+  </section>
+
+  <!-- ================= PART II ================= -->
+  <div class="part-banner" id="part2">
+    <div class="p-label">Part II</div>
+    <h2>The Grains Complex: The World’s Calorie Base</h2>
+  </div>
+
+  <section class="card">
+    <p>Centred on corn, wheat, and rice, grains occupy nearly half of cultivated land worldwide and provide more than 40% of global caloric intake. They dominate trade through a combination of storability (6–18 months with minimal quality loss), feed substitutability, and dual/triple-use demand (food, feed, fuel).</p>
+
+    <h3>Shared Structural Traits</h3>
+    <div class="grid-2">
+      <div class="mini-card"><h4>Storability &amp; Visible Stocks</h4><p>USDA, Brazil CONAB, China state reserves, and private elevators hold large inventories that cushion shocks until reassessments trigger sharp repricing.</p></div>
+      <div class="mini-card"><h4>Food–Feed–Fuel Triad</h4><p>Corn and wheat shift between food and feed; corn also feeds ethanol and industrial starch. Rice is fixed as a human staple with almost no feed substitution.</p></div>
+      <div class="mini-card"><h4>High Policy Intervention</h4><p>Export bans (India wheat/rice), minimum support prices (India), import quotas (China), biofuel mandates (US, Brazil), and reserve management.</p></div>
+      <div class="mini-card"><h4>Global Substitutability</h4><p>Wheat replaces corn in rations when corn is expensive; sorghum and barley substitute in Asia; rice competes with wheat flour when spreads diverge.</p></div>
+    </div>
+
+    <div class="tool-box">
+      <div class="tool-title">Interactive: Corn, Wheat &amp; Rice Benchmarks</div>
+      <div class="tabs" id="grainTabs">
+        <button class="tab-btn active" data-gr="corn" type="button">Corn (Maize)</button>
+        <button class="tab-btn" data-gr="wheat" type="button">Wheat</button>
+        <button class="tab-btn" data-gr="rice" type="button">Rice</button>
+      </div>
+      <div class="tab-panel" id="grainPanel"></div>
+    </div>
+
+    <h3>Key Grain Spreads &amp; Curve Signals</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Spread</th><th>Economic Signal</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Wheat–Corn Spread</strong></td><td>Food vs. feed substitution. Wide = tight milling wheat or cheap corn. Collapsing = wheat enters feed rations, tightening milling stocks.</td></tr>
+          <tr><td><strong>Corn–Ethanol Parity</strong></td><td>Ag-to-energy link. Ethanol Margin = (Ethanol Price × ~2.8 gal/bu) − Corn Price. Strong margins tighten S/U and steepen the curve.</td></tr>
+          <tr><td><strong>Rice–Wheat Price Gap</strong></td><td>Asian food-security barometer. Expensive rice pushes marginal consumption toward wheat, tightening wheat balances.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Weak exporter FX (BRL, UAH, RUB) lowers global prices; weak importer FX (TRY, EGP, PKR, IDR) restricts buying capacity. Biofuel mandates, fertilizer costs, water availability, and planting subsidies cascade into acreage decisions.</p>
+  </section>
+
+  <!-- ================= PART III ================= -->
+  <div class="part-banner" id="part3">
+    <div class="p-label">Part III</div>
+    <h2>Oilseeds and Edible Oils</h2>
+  </div>
+
+  <section class="card">
+    <p>Oilseeds sit at the intersection of food, feed, and energy. A single unit of seed crushes into two commercially valuable outputs: <strong>vegetable oil</strong> (food, industrial use, biodiesel/renewable diesel) and <strong>protein meal</strong> (livestock and aquaculture feed).</p>
+
+    <h3>1. Structure &amp; Tri-Continent Anchors</h3>
+    <p>The three major global systems—soybean, rapeseed/canola, and palm oil—follow one economic template. Brazil, the United States, and Argentina form the soybean triangle governing raw beans, meal exports, and seasonal price breaks. Rapeseed and canola act as regional complements driven by European and Canadian biofuel policy. Palm oil (Indonesia and Malaysia) serves as the lowest-cost vegetable oil and marginal price setter for edible oils.</p>
+
+    <h3>2. Crushing Economics &amp; Board Crush</h3>
+    <div class="formula">Crush Margin = (Value of Oil + Value of Meal) − Cost of Seed</div>
+    <p>When margins expand, processors increase throughput and draw down seed stocks; when margins compress, throughput slows and raw seeds accumulate. Standardised CME futures codify this via the soybean–meal–oil trio (<strong>S</strong>, <strong>SM</strong>, <strong>BO</strong>), tracked as the forward-looking <em>board crush</em>. Similar structures exist in palm (CPO vs. refined products) and canola.</p>
+
+    <h3>3. Global Flow Patterns &amp; FX</h3>
+    <ul>
+      <li><strong>Raw soybeans:</strong> North–south axis from Brazil, US, and Argentina toward China (over half of global traded beans).</li>
+      <li><strong>Soybean meal:</strong> Argentina crushing hubs outward to Europe and Asia.</li>
+      <li><strong>Soybean oil:</strong> Emerging markets and biodiesel consumers.</li>
+      <li><strong>Palm oil:</strong> Southeast Asia eastward to China and westward to India and the Middle East.</li>
+      <li><strong>FX levers:</strong> Weak BRL accelerates Brazilian farmer selling; MYR and IDR drive palm export parity and short-term spread dislocations.</li>
+    </ul>
+
+    <h3>4. The Oilseed–Energy Connection &amp; Seasonality</h3>
+    <p>Biodiesel and renewable diesel tie vegetable oils directly to crude oil, blending mandates (Indonesia, Malaysia, EU, US), carbon-intensity credits, and regulatory incentives. Global supply arrives in two waves—North American harvest (Sept–Nov) and South American harvest (Jan–Mar)—with weather risk concentrated in US pollination, South American pod-filling, and Southeast Asian rainfall. Because oil palm responds to weather stress with a <strong>6–12 month lagged yield cycle</strong>, palm markets often adjust ahead of grains and soy.</p>
+  </section>
+
+  <!-- ================= PART IV ================= -->
+  <div class="part-banner" id="part4">
+    <div class="p-label">Part IV</div>
+    <h2>Softs and Industrial Crops</h2>
+  </div>
+
+  <section class="card">
+    <p>Soft commodities—sugar, coffee, cocoa, cotton, and natural rubber—differ from annual field crops in three structural ways: <strong>multi-year biological cycles</strong> (trees/plantations take years to mature), <strong>heavy manual labour reliance</strong> in tropical regions, and <strong>extreme geographic concentration</strong>. These produce sharper, longer, and more persistent boom–bust cycles.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Commodity</th><th>Benchmarks</th><th>Core Supply &amp; Structure</th><th>Key Economic / Cross Link</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sugar</strong></td>
+            <td>ICE No. 11 (Raw)<br>ICE No. 5 (White)</td>
+            <td>Brazil &amp; India (monsoon risk). Brazil’s “flex-mills” switch cane between sugar and ethanol.</td>
+            <td>Dual food–energy commodity. High gasoline prices divert cane to ethanol. Quotas &amp; mandates move the curve.</td>
+          </tr>
+          <tr>
+            <td><strong>Coffee</strong></td>
+            <td>ICE Arabica (C, NY)<br>ICE Robusta (London)</td>
+            <td>Brazil, Colombia, Vietnam, Indonesia. Vulnerable to frost, drought, and multi-season tree damage.</td>
+            <td>BRL and VND govern export timing. ICE-certified warehouse stocks act as visible buffer.</td>
+          </tr>
+          <tr>
+            <td><strong>Cocoa</strong></td>
+            <td>ICE Cocoa (NY &amp; London)</td>
+            <td>Côte d’Ivoire &amp; Ghana (&gt;50% of global output) with regulated marketing boards and farmgate pricing.</td>
+            <td>Grind splits into <strong>butter</strong> (confectionery) and <strong>powder</strong> (beverages/industrial). Swollen shoot virus risk.</td>
+          </tr>
+          <tr>
+            <td><strong>Cotton</strong></td>
+            <td>ICE Cotton No. 2</td>
+            <td>US (southern plains), China (state reserves), India (monsoon), Brazil.</td>
+            <td>Industrial fibre, not food. Competes with petroleum-derived <strong>polyester</strong>; tracks textile/retail demand.</td>
+          </tr>
+          <tr>
+            <td><strong>Natural Rubber</strong></td>
+            <td>TSR 20 / RSS3 (SHFE, INE, TOCOM)</td>
+            <td>Southeast Asia; tapping disrupted by prolonged rain. Long tree-maturation cycle.</td>
+            <td>Tyre/auto cycle demand. Competes with crude-derived synthetic rubber. THB &amp; IDR drive export parity.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>El Niño–La Niña simultaneously hits tropical rainfall across Indonesia, Malaysia, Thailand, Brazil, and West Africa. Energy links directly to sugar and rubber; FX (BRL, THB, IDR, XOF) shifts export timing; global manufacturing drives cotton and rubber together.</p>
+  </section>
+
+  <!-- ================= PART V ================= -->
+  <div class="part-banner" id="part5">
+    <div class="p-label">Part V</div>
+    <h2>Livestock, Feed, and the Protein Chain</h2>
+  </div>
+
+  <section class="card">
+    <p>Livestock transforms grain and oilseed calories into animal protein. Because biological reproduction cycles vary dramatically—<strong>years for cattle, months for hogs, weeks for poultry</strong>—feed shocks, drought, and disease create multi-year cycles that rarely align.</p>
+
+    <h3>1. The Livestock Cycle &amp; Liquidation Paradox</h3>
+    <p>When feed becomes expensive or pasture dries up, producers accelerate slaughter to cut losses. This <em>temporarily increases</em> meat supply and depresses near-term prices—while shrinking the breeding herd and planting the seeds for a supply shortage and price spike months or years later.</p>
+
+    <h3>2. Reference Contracts &amp; Feed Economics</h3>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>Key Futures Contracts</h4>
+        <p><strong>CME Group:</strong> Live Cattle (finished), Feeder Cattle (young entering feedlots), Lean Hogs (processed).<br><strong>China DCE:</strong> Live Hog (tracks domestic pork restocking &amp; disease cycles).</p>
+      </div>
+      <div class="mini-card">
+        <h4>Feed Conversion &amp; Crush</h4>
+        <p>Feed efficiency: <strong>Poultry &gt; Hogs &gt; Cattle</strong>. Cattle crush and hog crush hedge output meat value against corn and soybean meal input costs. Slaughter weights, carcass weights, and cold storage confirm cash balance.</p>
+      </div>
+    </div>
+
+    <h3>3. Weather, Disease &amp; Regional Architecture</h3>
+    <ul>
+      <li><strong>Weather:</strong> Dual channel—grazing/pasture drought for cattle vs. feed-crop yields for intensive hog and poultry operations.</li>
+      <li><strong>Disease (nonlinear shocks):</strong> African Swine Fever (ASF) in China, BSE, and respiratory diseases remove millions of animals abruptly; restocking takes years.</li>
+      <li><strong>Regional systems:</strong> US (integrated feedlot-to-packer, deep futures hedging); Brazil (low-cost beef/poultry exporter sensitive to FX and sanitary protocols); China (global pork demand anchor driving soymeal imports); EU (regulated, slower-adjusting base).</li>
+    </ul>
+    <p>Cross-protein spreads (cattle–hog, hog–feed, crush margins) link directly to ethanol/biodiesel policy through corn and soymeal pricing, and serve as persistent signals of food inflation.</p>
+  </section>
+
+  <!-- ================= PART VI ================= -->
+  <div class="part-banner" id="part6">
+    <div class="p-label">Part VI</div>
+    <h2>Integration Across the Agricultural Complex</h2>
+  </div>
+
+  <section class="card">
+    <p>The agricultural complex behaves as a single metabolic engine converting solar energy, rainfall, time, energy, and labour into food, feed, fibre, and fuel. Understanding the network matters as much as mastering any single contract.</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 780 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Metabolic flow diagram connecting Climate, Grains and Oilseeds, Crush and Biofuels, Livestock, Energy/Carbon Loop, and FX/Freight/Policy">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E3A5F"/>
+          </marker>
+        </defs>
+        <rect x="18" y="30" width="150" height="64" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5"/>
+        <text x="93" y="57" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A5F">Climate &amp; Weather</text>
+        <text x="93" y="76" text-anchor="middle" font-size="11.5" fill="#4B5563">ENSO, Drought, Monsoon</text>
+
+        <rect x="210" y="30" width="160" height="64" rx="8" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
+        <text x="290" y="57" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Grains &amp; Oilseeds</text>
+        <text x="290" y="76" text-anchor="middle" font-size="11.5" fill="#4B5563">Corn, Wheat, Soy, Palm</text>
+
+        <rect x="415" y="30" width="160" height="64" rx="8" fill="#FFFBEB" stroke="#92400E" stroke-width="1.5"/>
+        <text x="495" y="57" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">Crush &amp; Biofuels</text>
+        <text x="495" y="76" text-anchor="middle" font-size="11.5" fill="#4B5563">Ethanol, Biodiesel, Meal</text>
+
+        <rect x="615" y="30" width="147" height="64" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.5"/>
+        <text x="688" y="57" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">Livestock &amp; Protein</text>
+        <text x="688" y="76" text-anchor="middle" font-size="11.5" fill="#4B5563">Cattle, Hogs, Poultry</text>
+
+        <rect x="145" y="138" width="215" height="58" rx="8" fill="#F3F4F6" stroke="#4B5563" stroke-width="1.5"/>
+        <text x="252" y="163" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">Energy &amp; Carbon Loop</text>
+        <text x="252" y="182" text-anchor="middle" font-size="11.5" fill="#4B5563">Crude, Diesel Cracks, Credits</text>
+
+        <rect x="420" y="138" width="215" height="58" rx="8" fill="#F3F4F6" stroke="#4B5563" stroke-width="1.5"/>
+        <text x="527" y="163" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827">FX, Freight &amp; Policy</text>
+        <text x="527" y="182" text-anchor="middle" font-size="11.5" fill="#4B5563">BRL/MYR/THB, Bans, Reserves</text>
+
+        <line x1="168" y1="62" x2="206" y2="62" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr)"/>
+        <line x1="370" y1="62" x2="411" y2="62" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr)"/>
+        <line x1="575" y1="62" x2="611" y2="62" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#arr)"/>
+        <line x1="290" y1="138" x2="440" y2="96" stroke="#1E3A5F" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+        <line x1="495" y1="138" x2="335" y2="96" stroke="#1E3A5F" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+        <line x1="560" y1="138" x2="650" y2="96" stroke="#1E3A5F" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+
+    <h3>Core Integration Channels</h3>
+    <ul>
+      <li><strong>Food–Fuel–Carbon System:</strong> US renewable diesel plants compete for soy oil and imported feedstocks, tying ag prices to refinery economics, carbon credits, and diesel cracks.</li>
+      <li><strong>Climate Correlations:</strong> El Niño / La Niña drive simultaneous shocks across soy (Brazil), palm (Indonesia), wheat quality (Australia), cocoa (West Africa), and cattle pasture.</li>
+      <li><strong>FX &amp; Freight:</strong> Exchange rates adjust faster than crop cycles and often lead price moves; dry-bulk freight sets arbitrage limits and basis widths.</li>
+      <li><strong>Policy &amp; Reserves:</strong> India rice/wheat rules, China soy imports, Indonesia palm taxes, and Brazil biofuel mandates act as structural inputs. Strategic reserve shifts create sharp volatility.</li>
+      <li><strong>Three-Step Chain Thinking:</strong> E.g., drought in Mato Grosso → lower soy yield → crush margin shifts → oil vs. meal balance moves → livestock feed costs change → cattle and hog cycles adjust over months to years.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Key Inter-Complex Spreads:</strong> Soy Oil–Palm Oil (oilseed vs. tropical oil), Wheat–Corn (food vs. feed), Cattle–Corn &amp; Hog–Meal (protein margins), Arabica–Robusta (coffee quality), and White–Raw (sugar refining).
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section class="card" id="quiz">
+    <div class="sec-num">Assessment</div>
+    <h2>Mastery Check</h2>
+    <div id="quizContainer"></div>
+  </section>
+</main>
+
+<script>
+  (function () {
+    'use strict';
+
+    function readStorage(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function writeStorage(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    var root = document.documentElement;
+    var fontBtns = document.querySelectorAll('.font-btn');
+    function applyFont(size) {
+      var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+      root.style.setProperty('--base-font', valid + 'px');
+      fontBtns.forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-size') === valid);
+      });
+      writeStorage('module_ag_font_size', valid);
+    }
+    fontBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        applyFont(b.getAttribute('data-size'));
+      });
+    });
+    applyFont(readStorage('module_ag_font_size') || '18');
+
+    var menuBtn = document.getElementById('menuBtn');
+    var sidebar = document.getElementById('sidebar');
+    if (menuBtn && sidebar) {
+      menuBtn.addEventListener('click', function () {
+        sidebar.classList.toggle('open');
+      });
+      sidebar.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+        });
+      });
+    }
+
+    var checks = document.querySelectorAll('input[data-check]');
+    var progText = document.getElementById('progText');
+    var progFill = document.getElementById('progFill');
+    function updateProg() {
+      var done = 0;
+      checks.forEach(function (cb) {
+        if (cb.checked) done++;
+        writeStorage('module_ag_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+      });
+      if (progText) progText.textContent = done + ' / ' + checks.length;
+      if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+    }
+    checks.forEach(function (cb) {
+      cb.checked = readStorage('module_ag_chk_' + cb.getAttribute('data-check')) === '1';
+      cb.addEventListener('change', updateProg);
+    });
+    updateProg();
+
+    var grainData = {
+      corn: {
+        title: 'Corn (Maize) — CBOT C (5,000 bu)',
+        body: 'World’s largest grain crop. Producers: US, China, Brazil (safrinha May–Aug), Argentina, Ukraine. Demand: ~60% feed, ~20% ethanol, ~20% food/industrial. Ethanol yield ~2.8 gal/bu. Critical weather window: US pollination in June–July.'
+      },
+      wheat: {
+        title: 'Wheat — CBOT W (SRW), KCBT KE (HRW), Euronext Milling',
+        body: 'Classes: HRW (US Plains, bread), SRW (US Midwest, confectionery), Spring (Canada/N. US, high protein), Durum (pasta). Russia sets marginal price for Med buyers. Routine export taxes/quotas. Enters feed rations if wheat–corn spread collapses.'
+      },
+      rice: {
+        title: 'Rice — FOB Vietnam / Thailand / India (thin CBOT RR)',
+        body: 'Staple for nearly half the world but only ~10% of production is traded internationally. China & India dominate production; India dominates exports. Near-zero substitution elasticity causes discontinuous price jumps when export bans hit. Sensitive to Asian monsoons & El Niño.'
+      }
+    };
+    var grainPanel = document.getElementById('grainPanel');
+    var grainBtns = document.querySelectorAll('#grainTabs .tab-btn');
+    function showGrain(k) {
+      var d = grainData[k] || grainData.corn;
+      if (grainPanel) {
+        grainPanel.innerHTML = '<strong>' + d.title + '</strong><p style="margin:6px 0 0;">' + d.body + '</p>';
+      }
+      grainBtns.forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-gr') === k);
+      });
+    }
+    grainBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        showGrain(b.getAttribute('data-gr'));
+      });
+    });
+    showGrain('corn');
+
+    var questions = [
+      {
+        q: '1. Why do high feed costs initially depress cattle prices before driving them higher?',
+        opts: [
+          'Producers accelerate slaughter to cut feed losses, temporarily raising supply while shrinking the breeding herd for later cycles.',
+          'Cattle consume less grain during high-price periods without affecting herd size.',
+          'Futures exchanges cap prices during drought conditions.'
+        ],
+        ans: 0,
+        exp: 'Liquidation floods near-term supply, then reduced breeding stock creates a delayed shortage months or years later.'
+      },
+      {
+        q: '2. Why does rice react discontinuously to export bans compared to corn or wheat?',
+        opts: [
+          'Rice spoils within 48 hours of harvest.',
+          'Only ~10% of global rice production enters export trade and demand has very low substitution elasticity.',
+          'Rice is primarily used for ethanol production.'
+        ],
+        ans: 1,
+        exp: 'Thinly traded global volume combined with inelastic staple demand magnifies any exporter restriction.'
+      },
+      {
+        q: '3. Which soft commodity directly links agricultural processing margins to gasoline prices?',
+        opts: [
+          'Cocoa (butter vs. powder)',
+          'Sugar (Brazil flex-mills switching between sugar and ethanol)',
+          'Coffee (Arabica vs. Robusta)'
+        ],
+        ans: 1,
+        exp: 'Brazilian flex-mills divert cane toward ethanol when gasoline/energy prices rise, tightening global sugar supply.'
+      },
+      {
+        q: '4. Why do palm oil markets often react ahead of grains and soybeans during weather anomalies?',
+        opts: [
+          'Oil palm responds to weather stress with a 6–12 month lagged yield cycle.',
+          'Palm oil is planted and harvested in 60 days.',
+          'Palm oil has no exposure to FX or biofuel mandates.'
+        ],
+        ans: 0,
+        exp: 'Lagged biological output allows palm traders to price future yield impacts months before harvest.'
+      }
+    ];
+    var quizContainer = document.getElementById('quizContainer');
+    if (quizContainer) {
+      questions.forEach(function (item) {
+        var block = document.createElement('div');
+        block.className = 'q-block';
+        var qt = document.createElement('div');
+        qt.className = 'q-text';
+        qt.textContent = item.q;
+        block.appendChild(qt);
+        var fb = document.createElement('div');
+        fb.className = 'q-feedback';
+        item.opts.forEach(function (opt, oi) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.textContent = opt;
+          btn.addEventListener('click', function () {
+            block.querySelectorAll('.opt-btn').forEach(function (b) {
+              b.classList.remove('correct', 'wrong');
+            });
+            if (oi === item.ans) {
+              btn.classList.add('correct');
+              fb.textContent = 'Correct. ' + item.exp;
+            } else {
+              btn.classList.add('wrong');
+              fb.textContent = 'Not quite. ' + item.exp;
+            }
+          });
+          block.appendChild(btn);
+        });
+        block.appendChild(fb);
+        quizContainer.appendChild(block);
+      });
+    }
+  })();
+</script>
+</body>
+</html>
