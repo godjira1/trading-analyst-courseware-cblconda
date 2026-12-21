@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optional Module 4: PM-Level Design Principles</title>
+  <style>
+    /* Design tokens and blueprint grid surface */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 60px top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Fixed 280px left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main reading column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 920px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 34px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 30px;
+      margin-bottom: 24px;
+    }
+    .sec-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .svg-wrap {
+      margin: 18px 0 6px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 600px; }
+
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 18px 0 6px;
+    }
+    .tool-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 15px 18px;
+    }
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .diag-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+    .diag-item strong {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .diag-item span { font-size: 0.9rem; color: var(--ink); }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0 6px;
+    }
+    .callout strong { color: var(--accent); }
+
+    /* Mastery Check Quiz */
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Optional Module 4 — PM Design Principles</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 10</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="p1" /><a href="#sec1">1. Belief vs. Risk Expression</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="p2" /><a href="#sec2">2. Pre-Commit Risk Ex Ante</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="p3" /><a href="#sec3">3. Enforce Asymmetry</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="p4" /><a href="#sec4">4. Limit Decision Frequency</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="p5" /><a href="#sec5">5. Drawdowns: Statistical vs. Structural</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="p6" /><a href="#sec6">6. Externalize Evaluation</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="p7" /><a href="#sec7">7. Design for Boredom</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="p8" /><a href="#sec8">8. Accept Bias Never Disappears</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="p9" /><a href="#sec9">9. Closing Note</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="p10" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Optional Module 4</div>
+      <h1>PM-Level Design Principles</h1>
+      <p>Structuring decision-making to minimize bias transmission at the portfolio manager level. Awareness of cognitive bias confers no immunity; reducing degrees of freedom under stress is the actual control. These principles govern where discretion applies, when it applies, and how it gets audited.</p>
+    </div>
+
+    <!-- Section 1 -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>Separate Belief Formation from Risk Expression</h2>
+      <p>Collapsing view and position into one object causes confirmation bias and P&amp;L to scale together. Views can update continuously, while exposure moves only through predefined rules. That separation stops narrative reinforcement from driving leverage upward automatically.</p>
+      <ul>
+        <li>Discrete review windows for thesis updates</li>
+        <li>Position sizing rules independent of conviction strength</li>
+        <li>Explicit recognition that belief accuracy and risk-reward are orthogonal</li>
+      </ul>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decoupling diagram separating Belief Formation from Risk Expression via a Predefined Gate and Rule Layer">
+          <defs>
+            <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#1E3A5F" />
+            </marker>
+          </defs>
+
+          <!-- Left box: Belief Formation -->
+          <rect x="20" y="28" width="210" height="84" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.6" />
+          <text x="125" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A5F">Belief Formation</text>
+          <text x="125" y="82" text-anchor="middle" font-size="12" fill="#4B5563">Continuous Review</text>
+          <text x="125" y="99" text-anchor="middle" font-size="11" fill="#4B5563">Views, research &amp; thesis updates</text>
+
+          <!-- Arrow 1 -->
+          <line x1="230" y1="70" x2="269" y2="70" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+          <!-- Center gate: Predefined Gate / Rule Layer -->
+          <rect x="275" y="20" width="210" height="100" rx="8" fill="#FFFBEB" stroke="#92400E" stroke-width="2" stroke-dasharray="6,3" />
+          <text x="380" y="54" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400E">Predefined Gate</text>
+          <text x="380" y="73" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400E">/ Rule Layer</text>
+          <text x="380" y="96" text-anchor="middle" font-size="11" fill="#4B5563">Vol limits, schedule &amp; caps</text>
+
+          <!-- Arrow 2 -->
+          <line x1="485" y1="70" x2="524" y2="70" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+          <!-- Right box: Risk Expression -->
+          <rect x="530" y="28" width="210" height="84" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.6" />
+          <text x="635" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">Risk Expression</text>
+          <text x="635" y="82" text-anchor="middle" font-size="12" fill="#4B5563">Discrete Sizing &amp; Stops</text>
+          <text x="635" y="99" text-anchor="middle" font-size="11" fill="#4B5563">Mechanical exposure changes</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>Pre-Commit Risk Before Information Arrives</h2>
+      <p>Loss aversion spikes after price moves or news hits, overwhelming probabilistic thinking when realizing a loss hurts most. Lock in stops, size caps, and exit conditions at trade construction before outcomes unfold—never during a drawdown. This rule holds equally for discretionary and hybrid books, turning emotional exits into mechanical execution.</p>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>Enforce Asymmetry Explicitly</h2>
+      <p>Human instinct pulls toward symmetric treatment of gains and losses, while market returns skew asymmetric. Without hard rules, the disposition effect takes over and clips winners while holding losers.</p>
+      <ul>
+        <li>Constrain losses mechanically through hard stops and limits.</li>
+        <li>Allow winning positions to run with minimal discretionary interference.</li>
+        <li>Permit discretion on tightening risk or scaling winners rather than overriding exits.</li>
+      </ul>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>Limit Decision Frequency</h2>
+      <p>Bias scales with decision count. Every extra intervention opens another path for action bias and emotional override. Batch decisions, standardize responses, and cut continuous micro-adjustments.</p>
+      <ul>
+        <li>Fixed rebalance schedules</li>
+        <li>Discrete review points for position changes</li>
+        <li>Minimum holding periods unless hard risk limits break</li>
+      </ul>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Section 05</div>
+      <h2>Treat Drawdowns as Statistical States, Not Signals</h2>
+      <p>Modifying a strategy inside an expected drawdown lets recency bias and outcome bias rewrite normal variance as broken alpha. Classify drawdowns with predefined thresholds and diagnostics before acting, so you endure expected variance instead of abandoning strategies at maximum pain.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Drawdown Diagnostic Switcher</div>
+        <div class="tabs" id="ddTabs" role="tablist">
+          <button class="tab-btn active" data-dd="statistical" type="button">Statistical Drawdown</button>
+          <button class="tab-btn" data-dd="structural" type="button">Structural Drawdown</button>
+        </div>
+        <div class="tab-panel" id="ddPanel"></div>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Section 06</div>
+      <h2>Externalize Post-Trade Evaluation</h2>
+      <p>Hindsight and attribution bias corrupt unaided memory, leading PMs to rewrite past decisions to fit current outcomes. Keep written pre-execution records so review measures memory integrity rather than story-telling.</p>
+      <ul>
+        <li>Written thesis, sizing, and exit notes logged before execution</li>
+        <li>Evaluation graded on decision quality rather than P&amp;L outcome</li>
+        <li>Audit conducted strictly against contemporaneous information sets</li>
+      </ul>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="card" id="sec7">
+      <div class="sec-num">Section 07</div>
+      <h2>Design for Boredom, Not Stimulation</h2>
+      <p>Sound PM processes feel repetitive, slow, and uneventful. Many desk blow-ups stem from intolerance for boredom rather than flawed analysis. Treat periods of inactivity as a deliberate feature; frameworks that reward constant engagement invite action bias and unnecessary risk.</p>
+    </section>
+
+    <!-- Section 8 -->
+    <section class="card" id="sec8">
+      <div class="sec-num">Section 08</div>
+      <h2>Accept That Bias Never Disappears</h2>
+      <p>Cognitive bias is permanent human hardware, not a flaw you train away permanently. Effective PMs design robust systems assuming bias will surface under stress. Focus on two operational questions: where is bias allowed to act, and how much damage can it do there?</p>
+    </section>
+
+    <!-- Section 9 -->
+    <section class="card" id="sec9">
+      <div class="sec-num">Section 09</div>
+      <h2>Closing Note</h2>
+      <div class="callout">
+        <strong>Core Constraint:</strong> Unconstrained discretion under uncertainty erodes edge faster than bad analysis. Structural discipline keeps bias from compounding across positions, drawdowns, and reviews.
+      </div>
+    </section>
+
+    <!-- Mastery Check -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // Text-size toggle (module_opt4_font_size)
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_opt4_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_opt4_font_size') || '18');
+
+      // Mobile sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // Progress checkboxes (module_opt4_chk_p1 .. p10)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_opt4_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_opt4_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // Interactive Drawdown Diagnostic Switcher
+      var ddData = {
+        statistical: {
+          title: 'Statistical Drawdown (Within Expected Variance)',
+          items: [
+            ['Desk Characteristics', 'Losses sit inside historical distribution, expected volatility bands, and pre-modeled losing streaks. Underlying regime assumptions remain intact.'],
+            ['Typical Bias Trap', 'Recency and outcome bias treat normal variance as proof of failure, triggering abandonment at maximum pain and re-entry after recovery.'],
+            ['Prescribed PM Action', 'Hold course. Maintain pre-committed limits and sizing rules without ad-hoc strategy edits; endure expected variance.']
+          ]
+        },
+        structural: {
+          title: 'Structural Drawdown (Regime Change / Broken Mechanics)',
+          items: [
+            ['Desk Characteristics', 'Predefined diagnostic thresholds breach: correlations invert, liquidity assumptions fail, or the core driver driving edge ceases to exist.'],
+            ['Typical Bias Trap', 'Anchoring and confirmation bias rationalize the break as temporary noise, delaying necessary de-risking.'],
+            ['Prescribed PM Action', 'Intervene through predefined protocol: cut exposure, halt affected rules, and re-underwrite the strategy from scratch against the new regime.']
+          ]
+        }
+      };
+
+      var ddPanel = document.getElementById('ddPanel');
+      var ddBtns = document.querySelectorAll('#ddTabs .tab-btn');
+      function showDD(key) {
+        var data = ddData[key] || ddData.statistical;
+        var html = '<strong>' + data.title + '</strong><div class="diag-grid">';
+        data.items.forEach(function (pair) {
+          html += '<div class="diag-item"><strong>' + pair[0] + '</strong><span>' + pair[1] + '</span></div>';
+        });
+        html += '</div>';
+        if (ddPanel) ddPanel.innerHTML = html;
+        ddBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-dd') === key);
+        });
+      }
+      ddBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showDD(btn.getAttribute('data-dd'));
+        });
+      });
+      showDD('statistical');
+
+      // 4-question Mastery Check
+      var questions = [
+        {
+          q: '1. Why decouple belief formation from position sizing?',
+          opts: [
+            'To keep confirmation bias and narrative reinforcement from mechanically scaling leverage and P&L together.',
+            'To eliminate all discretionary research from the firm.',
+            'To guarantee zero losing trades across a calendar year.'
+          ],
+          ans: 0,
+          exp: 'Separating views from sizing prevents conviction swings from directly inflating exposure.'
+        },
+        {
+          q: '2. When should risk limits, stops, and exit conditions be defined?',
+          opts: [
+            'During a drawdown after seeing the full market reaction.',
+            'At trade construction, ex ante, before new information arrives.',
+            'Only after a position doubles in size.'
+          ],
+          ans: 1,
+          exp: 'Loss aversion spikes once news breaks; pre-commitment turns emotional exits into mechanical execution.'
+        },
+        {
+          q: '3. Which drawdown type warrants strategy intervention?',
+          opts: [
+            'Any minor losing week that feels uncomfortable.',
+            'Statistical drawdowns sitting inside expected variance.',
+            'Structural drawdowns indicating regime change based on predefined thresholds.'
+          ],
+          ans: 2,
+          exp: 'Only structural breaks should trigger intervention; statistical drawdowns require enduring expected variance.'
+        },
+        {
+          q: '4. Why should PM processes tolerate boredom and inactivity?',
+          opts: [
+            'Because processes requiring constant engagement amplify action bias and unnecessary adjustments.',
+            'Because active rebalancing is illegal on institutional desks.',
+            'Because market volatility always falls to zero during quiet months.'
+          ],
+          ans: 0,
+          exp: 'Inactivity is a feature of disciplined frameworks; chasing stimulation drives overtrading and bias.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

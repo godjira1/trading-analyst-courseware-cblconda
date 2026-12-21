@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optional Module 1: Types of Traders in Derivatives</title>
+  <style>
+    /* Design tokens and blueprint grid surface */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Fixed top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Collapsible left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Primary courseware column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 920px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 36px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    h3 { font-size: 1.1rem; margin: 20px 0 8px; color: var(--ink); }
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+    .sec-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 20px 0;
+    }
+    .callout strong { color: var(--accent); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.92rem; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; color: var(--ink); }
+
+    .svg-wrap {
+      margin: 22px 0;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 600px; }
+
+    /* Mastery Check Quiz */
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Optional Module 1 — Trader Archetypes</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 11</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="o1" /><a href="#sec1">1. Macro Directional</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o2" /><a href="#sec2">2. Commodity Specialists</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o3" /><a href="#sec3">3. Volatility &amp; Options</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o4" /><a href="#sec4">4. Relative Value &amp; Spreads</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o5" /><a href="#sec5">5. Flow &amp; Microstructure</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o6" /><a href="#sec6">6. Systematic &amp; Rule-Based</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o7" /><a href="#sec7">7. Event &amp; Catalyst</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o8" /><a href="#sec8">8. Cross-Asset &amp; Hybrid</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o9" /><a href="#sec9">9. Why This Map Matters</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o10" /><a href="#sec10">10. What This Module Enables</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="o11" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Optional Module 1</div>
+      <h1>Types of Traders in Derivatives</h1>
+      <p>Derivatives desks attract different styles across analytical lenses, time horizons, instruments, and decision frameworks. Mapping those archetypes shows how risk actually sits on a platform and helps prevent internal crowding. The list below covers the main families and is non-exhaustive.</p>
+    </div>
+
+    <!-- Section 1 -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>Macro Directional Traders</h2>
+      <p>Macro traders work across FX, rates, commodities, equity indices, and volatility surfaces. They synthesize central bank policy, economic releases, geopolitics, cross-border capital flows, and regime shifts into outright directional views.</p>
+      <p>Positions typically run medium-term, anchored to scheduled catalysts and scenario maps. The core skill is turning noisy global headlines into sized, risk-aware exposures.</p>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>Commodity Specialists</h2>
+      <p>Commodity specialists trade markets where physical balances, logistics, and operational constraints drive price. Their work covers inventory cycles, refinery runs, shipping bottlenecks, production patterns, and regional basis spreads.</p>
+      <p>Views usually go on through futures curves, calendar spreads, inter-grade differentials, and location arbitrage. Edge comes from tracking congestion, seasonal stress, and merchant flow that purely financial desks often miss.</p>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>Volatility and Options Traders</h2>
+      <p>Options traders price uncertainty directly. They track implied versus realized volatility, skew, term structure, and event risk rather than relying solely on flat-price direction.</p>
+      <p>Common structures include straddles, strangles, vertical spreads, butterflies, and risk reversals. Risk stays managed through the Greeks—Delta, Gamma, Vega, Theta—and scenario tables to neutralize unwanted sensitivities.</p>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>Relative Value Curve and Spread Traders</h2>
+      <p>Relative value traders focus on relationships over outright levels. Their book covers yield-curve slopes and butterflies, commodity calendar spreads, cracks, cross-currency differentials, and basis trades tied to regulation, funding, or logistics.</p>
+      <p>They look for structural mispricings and wait for dislocations to mean-revert, assuming the underlying anchors stay intact.</p>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Section 05</div>
+      <h2>Flow and Microstructure Traders</h2>
+      <p>Flow traders make short-horizon decisions built around intraday liquidity, order-book dynamics, and tape mechanics. They watch for forced flow, thin depth, and price behavior around scheduled events.</p>
+      <p>Execution precision and tight stops drive survival. Key inputs include displayed depth, queue position, and the balance between passive and aggressive orders.</p>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Section 06</div>
+      <h2>Systematic and Rule-Based Traders</h2>
+      <p>Systematic desks run explicit, pre-defined rules covering entries, exits, volatility-targeted sizing, historical testing, and hard limit overlays. Human judgment moves upstream into model design rather than live execution.</p>
+      <p>Strategies span trend, carry, seasonality, mean reversion, statistical arbitrage, and volatility harvesting. Performance attribution stays clean, auditable, and free of live emotional drift.</p>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="card" id="sec7">
+      <div class="sec-num">Section 07</div>
+      <h2>Event and Catalyst Traders</h2>
+      <p>Event traders focus on predictable time windows: economic prints, central bank meetings, inventory reports, earnings, regulatory rulings, and geopolitical summits.</p>
+      <p>They map scenarios, assign probabilities, and size asymmetric payoffs. Holding periods run from minutes to days, backed by heavy pre-event prep and strict execution plans.</p>
+    </section>
+
+    <!-- Section 8 -->
+    <section class="card" id="sec8">
+      <div class="sec-num">Section 08</div>
+      <h2>Cross-Asset and Hybrid Traders</h2>
+      <p>Hybrid traders combine macro, volatility, fundamental, and quantitative lenses across multiple markets at once. They express macro themes through vol structures, link commodity balances to FX, or use curve shapes to capture regime shifts.</p>
+      <p>Their edge sits in synthesis and portfolio-level thinking—spotting cross-market links that single-asset desks overlook.</p>
+
+      <!-- Inline 2D SVG Archetype Map -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2D Derivatives Archetype Map plotting Time Horizon against Primary Edge">
+          <!-- Plot background -->
+          <rect x="90" y="34" width="630" height="306" fill="#FAFAF9" stroke="#D1D5DB" stroke-width="1.5" />
+
+          <!-- Subtle quadrant grid lines -->
+          <line x1="405" y1="34" x2="405" y2="340" stroke="#D1D5DB" stroke-width="1.2" stroke-dasharray="6 5" />
+          <line x1="90" y1="187" x2="720" y2="187" stroke="#D1D5DB" stroke-width="1.2" stroke-dasharray="6 5" />
+
+          <!-- Title -->
+          <text x="405" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Derivatives Archetype Map (Horizon vs. Primary Edge)</text>
+
+          <!-- Axes -->
+          <line x1="90" y1="340" x2="720" y2="340" stroke="#111827" stroke-width="2" />
+          <line x1="90" y1="34" x2="90" y2="340" stroke="#111827" stroke-width="2" />
+
+          <!-- Axis Labels -->
+          <text x="405" y="382" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">Time Horizon</text>
+          <text x="120" y="362" text-anchor="start" font-size="11" fill="#4B5563">Intraday / Minutes</text>
+          <text x="405" y="362" text-anchor="middle" font-size="11" fill="#4B5563">Days / Tactical</text>
+          <text x="690" y="362" text-anchor="end" font-size="11" fill="#4B5563">Weeks / Months</text>
+
+          <text x="24" y="187" text-anchor="middle" font-size="13" font-weight="700" fill="#111827" transform="rotate(-90 24 187)">Primary Edge</text>
+          <text x="80" y="54" text-anchor="end" font-size="11" fill="#4B5563">Structure / Vol / Rules</text>
+          <text x="80" y="328" text-anchor="end" font-size="11" fill="#4B5563">Price / Flow</text>
+
+          <!-- 1. Macro Directional (Weeks/Months, Price/Flow) -->
+          <rect x="520" y="250" width="176" height="44" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.6" />
+          <text x="608" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A5F">1. Macro Directional</text>
+          <text x="608" y="286" text-anchor="middle" font-size="10.5" fill="#4B5563">FX, rates, indices, policy</text>
+
+          <!-- 2. Commodity Specialists (Weeks/Months, mid-high Structure) -->
+          <rect x="515" y="142" width="182" height="44" rx="6" fill="#F0FDF4" stroke="#166534" stroke-width="1.6" />
+          <text x="606" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">2. Commodity Specialists</text>
+          <text x="606" y="178" text-anchor="middle" font-size="10.5" fill="#4B5563">Balances, logistics, basis</text>
+
+          <!-- 3. Volatility & Options (Days-Months, Vol/Structure top) -->
+          <rect x="295" y="56" width="186" height="44" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.6" />
+          <text x="388" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A5F">3. Volatility &amp; Options</text>
+          <text x="388" y="92" text-anchor="middle" font-size="10.5" fill="#4B5563">Implied vs realized, skew</text>
+
+          <!-- 4. Relative Value Curve & Spread (Weeks/Months, top Structure) -->
+          <rect x="510" y="56" width="192" height="44" rx="6" fill="#F0FDF4" stroke="#166534" stroke-width="1.6" />
+          <text x="606" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">4. RV Curve &amp; Spreads</text>
+          <text x="606" y="92" text-anchor="middle" font-size="10.5" fill="#4B5563">Slopes, calendars, cracks</text>
+
+          <!-- 5. Flow & Microstructure (Intraday, Price/Flow bottom-left) -->
+          <rect x="112" y="274" width="182" height="44" rx="6" fill="#FFFBEB" stroke="#92400E" stroke-width="1.6" />
+          <text x="203" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">5. Flow &amp; Microstructure</text>
+          <text x="203" y="310" text-anchor="middle" font-size="10.5" fill="#4B5563">Order book, forced flow</text>
+
+          <!-- 6. Systematic & Rule-Based (Days-Weeks, upper-left/mid Rules) -->
+          <rect x="112" y="108" width="180" height="44" rx="6" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="202" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">6. Systematic / Quant</text>
+          <text x="202" y="144" text-anchor="middle" font-size="10.5" fill="#4B5563">Rules, vol target, limits</text>
+
+          <!-- 7. Event & Catalyst (Minutes-Days, lower-mid) -->
+          <rect x="260" y="218" width="174" height="44" rx="6" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.6" />
+          <text x="347" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">7. Event &amp; Catalyst</text>
+          <text x="347" y="254" text-anchor="middle" font-size="10.5" fill="#4B5563">Prints, CBs, scenarios</text>
+
+          <!-- 8. Cross-Asset & Hybrid (Mid-right, spanning mid) -->
+          <rect x="330" y="142" width="166" height="44" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.6" stroke-dasharray="4 2" />
+          <text x="413" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A5F">8. Cross-Asset Hybrid</text>
+          <text x="413" y="178" text-anchor="middle" font-size="10.5" fill="#4B5563">Multi-lens synthesis</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 9 -->
+    <section class="card" id="sec9">
+      <div class="sec-num">Section 09</div>
+      <h2>Why This Map Matters</h2>
+      <p>Archetypes dictate how risk enters a platform, how it gets expressed, and how it absorbs shocks. A book staffed solely with macro discretionary traders invites correlated errors and shared narrative crowding. A curve-only desk leaves the platform blind to convexity risk.</p>
+      <p>Mapping these styles helps leadership allocate capital cleanly, curb internal crowding, and match individual traders' strengths, time horizons, and cognitive biases to the right mandate.</p>
+
+      <h3>Archetype Comparison Summary</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Archetype</th>
+              <th>Horizon</th>
+              <th>Primary Instruments</th>
+              <th>Core Edge</th>
+              <th>Main Risk / Blind Spot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Macro Directional</strong></td>
+              <td>Weeks to months</td>
+              <td>FX, rates, commodities, equity indices, vol</td>
+              <td>Synthesizing policy, flows, and regime shifts</td>
+              <td>Correlated errors &amp; narrative crowding</td>
+            </tr>
+            <tr>
+              <td><strong>2. Commodity Specialists</strong></td>
+              <td>Days to months</td>
+              <td>Futures curves, calendars, grade &amp; location diffs</td>
+              <td>Physical logistics, congestion, merchant flow</td>
+              <td>Broad macro shocks overriding balances</td>
+            </tr>
+            <tr>
+              <td><strong>3. Volatility &amp; Options</strong></td>
+              <td>Days to months</td>
+              <td>Straddles, strangles, verticals, flies, risk reversals</td>
+              <td>Implied vs. realized vol, skew, term structure</td>
+              <td>Tail gap moves &amp; short-gamma squeezes</td>
+            </tr>
+            <tr>
+              <td><strong>4. RV Curve &amp; Spreads</strong></td>
+              <td>Weeks to months</td>
+              <td>Yield slopes/flies, calendars, cracks, basis trades</td>
+              <td>Structural mispricings &amp; mean reversion</td>
+              <td>Anchor breaks &amp; liquidity mismatches</td>
+            </tr>
+            <tr>
+              <td><strong>5. Flow &amp; Microstructure</strong></td>
+              <td>Intraday / minutes</td>
+              <td>Liquid front-month futures, listed options</td>
+              <td>Order-book imbalances, forced flow, execution</td>
+              <td>Sudden air pockets &amp; slippage spikes</td>
+            </tr>
+            <tr>
+              <td><strong>6. Systematic &amp; Rule-Based</strong></td>
+              <td>Minutes to months</td>
+              <td>Diversified futures, FX, equities, vol swaps</td>
+              <td>Disciplined rules, vol targeting, clean attribution</td>
+              <td>Regime shift, crowding, bad input data</td>
+            </tr>
+            <tr>
+              <td><strong>7. Event &amp; Catalyst</strong></td>
+              <td>Minutes to days</td>
+              <td>Outrights, front-end options, event spreads</td>
+              <td>Scenario mapping &amp; asymmetric payoff prep</td>
+              <td>Mispriced reaction function on the print</td>
+            </tr>
+            <tr>
+              <td><strong>8. Cross-Asset &amp; Hybrid</strong></td>
+              <td>Days to months</td>
+              <td>Multi-asset baskets, vol, curves, FX links</td>
+              <td>Cross-market synthesis &amp; portfolio expression</td>
+              <td>Hidden cross-factor correlation buildup</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 10 -->
+    <section class="card" id="sec10">
+      <div class="sec-num">Section 10</div>
+      <h2>What This Module Enables</h2>
+      <p>After working through this module, you can distinguish the major families of derivatives traders by how they form views, size risk, and behave under pressure. Most experienced professionals blend pieces of several archetypes rather than fitting neatly in one box. Knowing the logic behind each style lets a firm build complementary risk-taking capability across the desk.</p>
+    </section>
+
+    <!-- Mastery Check -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // Text-size toggle (module_opt1_font_size)
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_opt1_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_opt1_font_size') || '18');
+
+      // Responsive sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // Progress checkboxes (module_opt1_chk_o1 .. o11)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_opt1_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_opt1_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // 4-question Mastery Check
+      var questions = [
+        {
+          q: '1. Why do platforms care about mapping trader archetypes?',
+          opts: [
+            'To diversify risk creation, avoid internal crowding, and cover blind spots like convexity risk.',
+            'To force every desk to trade the exact same time horizon.',
+            'To eliminate the need for stop-loss orders or risk limits.'
+          ],
+          ans: 0,
+          exp: 'Complementary archetypes prevent shared blind spots and correlated narrative drawdowns.'
+        },
+        {
+          q: '2. Which archetype primarily isolates structural relationships like cracks, calendars, or yield-curve slopes?',
+          opts: [
+            'Flow and Microstructure Traders.',
+            'Relative Value Curve and Spread Traders.',
+            'Macro Directional Traders.'
+          ],
+          ans: 1,
+          exp: 'RV desks trade relationships and structural mispricings rather than outright flat-price levels.'
+        },
+        {
+          q: '3. Where does human judgment live in a systematic trading operation?',
+          opts: [
+            'Upstream in rule design, sizing, testing, and limit overlays.',
+            'Nowhere—systematic code removes every conceptual decision.',
+            'Only in overriding positions whenever a trade shows a small loss.'
+          ],
+          ans: 0,
+          exp: 'Systematic execution runs rules mechanically; humans still own model design and guardrails.'
+        },
+        {
+          q: '4. What is the risk of a desk staffed solely with macro discretionary traders?',
+          opts: [
+            'Zero sensitivity to central bank policy.',
+            'Correlated errors and shared narrative crowding.',
+            'Excessive exposure to intraday order-book queue position.'
+          ],
+          ans: 1,
+          exp: 'Similar macro lenses tend to lean on the same narratives and take correlated losses together.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

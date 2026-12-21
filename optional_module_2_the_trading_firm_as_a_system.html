@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optional Module 2: The Trading Firm as a System</title>
+  <style>
+    /* Design tokens and blueprint grid surface */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 60px top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Fixed 280px left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin-bottom: 3px;
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main reading column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 920px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 34px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 30px;
+      margin-bottom: 24px;
+    }
+    .sec-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0 4px;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 0.96rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.9rem; }
+
+    .svg-wrap {
+      margin: 18px 0 6px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 600px; }
+
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 18px 0 4px;
+    }
+    .tool-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 18px;
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .arch-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .arch-item strong { display: block; font-size: 0.84rem; color: var(--accent); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .arch-item span { font-size: 0.9rem; color: var(--ink); }
+
+    .table-wrap { overflow-x: auto; margin: 16px 0 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 580px; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; color: var(--ink); }
+
+    /* Mastery Check Quiz */
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Optional Module 2 — The Trading Firm</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 14</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="s1" /><a href="#sec1">1. Integrated Machine</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s2" /><a href="#sec2">2. Role of Trading</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s3" /><a href="#sec3">3. Research &amp; Data</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s4" /><a href="#sec4">4. Risk Management</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s5" /><a href="#sec5">5. Operations &amp; Middle Office</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s6" /><a href="#sec6">6. Tech &amp; Infrastructure</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s7" /><a href="#sec7">7. Governance &amp; Oversight</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s8" /><a href="#sec8">8. Communication</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s9" /><a href="#sec9">9. Institutional Memory</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s10" /><a href="#sec10">10. Portfolio-of-Traders</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s11" /><a href="#sec11">11. VaR &amp; Concentration</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s12" /><a href="#sec12">12. Manpower Resourcing</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s13" /><a href="#sec13">13. Module Outcome</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="s14" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Optional Module 2</div>
+      <h1>The Trading Firm as a System</h1>
+      <p>A trading firm operates as a coordinated risk-taking system. Integrated discretionary platforms and decentralised multi-manager pod shops both survive by keeping seven functions aligned: trading, research, risk, operations, technology, governance, and capital allocation. When internal functions reinforce each other, the firm stays solvent and scales across cycles.</p>
+    </div>
+
+    <!-- Section 1 -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>The Firm as an Integrated Machine</h2>
+      <p>Every firm balances three targets: profitability, survival, and scalability. Seven functions carry that load together. If any single component drifts, the whole structure weakens.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trading firm architecture linking Trading center to six supporting functions">
+          <!-- Connector lines from Trading center (380,110) -->
+          <line x1="210" y1="45" x2="315" y2="95" stroke="#9CA3AF" stroke-width="2" />
+          <line x1="210" y1="110" x2="305" y2="110" stroke="#9CA3AF" stroke-width="2" />
+          <line x1="210" y1="175" x2="315" y2="125" stroke="#9CA3AF" stroke-width="2" />
+          <line x1="550" y1="45" x2="445" y2="95" stroke="#9CA3AF" stroke-width="2" />
+          <line x1="550" y1="110" x2="455" y2="110" stroke="#9CA3AF" stroke-width="2" />
+          <line x1="550" y1="175" x2="445" y2="125" stroke="#9CA3AF" stroke-width="2" />
+
+          <!-- Left column functions -->
+          <rect x="20" y="20" width="190" height="48" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5" />
+          <text x="115" y="49" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E3A5F">Research &amp; Data</text>
+
+          <rect x="20" y="86" width="190" height="48" rx="6" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5" />
+          <text x="115" y="115" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991B1B">Risk Management</text>
+
+          <rect x="20" y="152" width="190" height="48" rx="6" fill="#F0FDF4" stroke="#166534" stroke-width="1.5" />
+          <text x="115" y="181" text-anchor="middle" font-size="13.5" font-weight="700" fill="#166534">Ops &amp; Middle Office</text>
+
+          <!-- Center node: Trading -->
+          <rect x="305" y="72" width="150" height="76" rx="8" fill="#1E3A5F" stroke="#111827" stroke-width="2" />
+          <text x="380" y="106" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">TRADING</text>
+          <text x="380" y="128" text-anchor="middle" font-size="12" fill="#E5E7EB">Execution Center</text>
+
+          <!-- Right column functions -->
+          <rect x="550" y="20" width="190" height="48" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5" />
+          <text x="645" y="49" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E3A5F">Tech &amp; IT Policy</text>
+
+          <rect x="550" y="86" width="190" height="48" rx="6" fill="#FFFBEB" stroke="#92400E" stroke-width="1.5" />
+          <text x="645" y="115" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400E">Governance</text>
+
+          <rect x="550" y="152" width="190" height="48" rx="6" fill="#F0FDF4" stroke="#166534" stroke-width="1.5" />
+          <text x="645" y="181" text-anchor="middle" font-size="13.5" font-weight="700" fill="#166534">Capital Allocation</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>The Role of Trading</h2>
+      <p>Trading turns uncertainty into live exposure. The mandate stays consistent across desk designs: justify the view or signal, pick the instrument that isolates the intended risk, size responsibly, execute cleanly, and update as conditions shift.</p>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>Discretionary</h4>
+          <p>Expresses views through scenarios, catalysts, and physical or macro judgment.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Quantitative</h4>
+          <p>Runs rule-based signals with automated sizing, testing, and disciplined rebalancing.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Hybrid Pods</h4>
+          <p>Combines structured models and tools with trader judgment on regime and execution.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>The Role of Research and Data</h2>
+      <p>Research turns raw information into usable structure. Teams maintain clean datasets, historical libraries, curve and spread models, scenario maps, balance sheets, and backtests.</p>
+      <p>Good research lowers noise, speeds up decisions, and stops the desk from improvising stories. Clean, verified data functions directly as a risk control.</p>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>The Role of Risk Management</h2>
+      <p>Risk management monitors exposures, concentration, correlation clustering, liquidity depth, and tail scenarios. It enforces hard limits on volatility, drawdowns, and leverage.</p>
+      <p>In pod shops, risk operates through independent books and strict drawdown stops. In integrated firms, risk managers work directly beside traders to keep conviction matched to balance-sheet capacity.</p>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Section 05</div>
+      <h2>The Role of Operations and Middle Office</h2>
+      <p>Operations handles trade capture, confirmation, reconciliation, margining, settlement, and P&amp;L attribution. Teams catch booking mistakes, curve-mapping errors, wrong contract specs, and regulatory reporting gaps.</p>
+      <p>Operational risk breaks desks quietly. Many incidents labeled as market losses start as reconciliation or booking errors. Clean operations make scalable risk-taking possible.</p>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Section 06</div>
+      <h2>The Role of Technology and Infrastructure</h2>
+      <p>Technology runs analytical engines, data pipelines, execution tools, storage systems, and failover layers. Hardware and code alone leave gaps without policy.</p>
+      <p>IT policy operates as an operational risk control: access permissions, version control, audit trails, change management, production/research separation, and reliable logging. Integrated firms enforce centralized standards; pod shops enforce lighter segmentation and strict logging. Both stop bad code, data corruption, and model drift.</p>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="card" id="sec7">
+      <div class="sec-num">Section 07</div>
+      <h2>Governance and Oversight</h2>
+      <p>Governance sets clear accountability through risk committees, trade reviews, stress escalation paths, model approvals, conduct standards, and authority limits. It aligns incentives and defines decision rights before calm markets turn volatile.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Architecture Comparison</div>
+        <div class="tabs" id="archTabs" role="tablist">
+          <button class="tab-btn active" data-arch="integrated" type="button">Integrated Platform</button>
+          <button class="tab-btn" data-arch="pod" type="button">Multi-Manager Pod Shop</button>
+        </div>
+        <div class="tab-panel" id="archPanel"></div>
+      </div>
+    </section>
+
+    <!-- Section 8 -->
+    <section class="card" id="sec8">
+      <div class="sec-num">Section 08</div>
+      <h2>How Communication Connects the System</h2>
+      <p>Clear information flow keeps the machine steady. Traders update risk management on exposures, catalysts, and stress points; flag data or tool gaps to research; and coordinate with operations on complex structures and options before booking errors compound.</p>
+      <p>Communication counts most ahead of scheduled catalysts: inventory releases, central bank decisions, geopolitical events, and tight liquidity windows. Concise updates cut noise and prevent surprises.</p>
+    </section>
+
+    <!-- Section 9 -->
+    <section class="card" id="sec9">
+      <div class="sec-num">Section 09</div>
+      <h2>Maintaining Institutional Memory</h2>
+      <p>Firms repeat expensive mistakes when they fail to record what happened under stress. Institutional memory lives in written post-mortems, scenario archives, research notes, stress-event chronologies, and operational playbooks.</p>
+      <p>Integrated firms store this in shared research repositories and documentation standards. Pod shops codify it inside governance, technology, risk limits, and operational frameworks since pods rarely share alpha models.</p>
+    </section>
+
+    <!-- Section 10 -->
+    <section class="card" id="sec10">
+      <div class="sec-num">Section 10</div>
+      <h2>Portfolio-of-Traders Logic</h2>
+      <p>A firm runs a portfolio of risk-taking styles across horizons, volatility regimes, instruments, information sources, and behavior. Integrated platforms balance this across combined books; pod shops do it by funding autonomous managers.</p>
+      <p>Style diversity prevents internal crowding, dampens correlation spikes during stress, and smooths the firm equity curve so one drawdown never threatens the whole platform.</p>
+    </section>
+
+    <!-- Section 11 -->
+    <section class="card" id="sec11">
+      <div class="sec-num">Section 11</div>
+      <h2>VaR and Concentration Management</h2>
+      <p>Firm-level risk controls stop local positions from turning systemic. Desks run individual and firm-wide VaR limits, concentration thresholds, correlation tracking, and scenario stress tests.</p>
+      <p>Integrated desks set central risk budgets directly across teams. Pod platforms enforce local book limits while central risk monitors aggregate overlap so independent pods do not crowd the same theme blindly.</p>
+    </section>
+
+    <!-- Section 12 -->
+    <section class="card" id="sec12">
+      <div class="sec-num">Section 12</div>
+      <h2>Manpower Resourcing</h2>
+      <p>Hiring, developing, scaling, cutting, and separating traders operate as structural risk levers. Every trader contributes volatility, return, and behavioral patterns to the firm book.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Primary Criteria &amp; Objective</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Hiring</strong></td>
+              <td>Decision quality, stress behavior, communication discipline, style complementarity, and proven process over lucky P&amp;L.</td>
+            </tr>
+            <tr>
+              <td><strong>Development</strong></td>
+              <td>Exposure to varied market regimes, structured feedback, and tooling that improves repeatability.</td>
+            </tr>
+            <tr>
+              <td><strong>Scaling</strong></td>
+              <td>Granted only when behavior, communication, and process stability confirm the trader can handle higher volatility safely.</td>
+            </tr>
+            <tr>
+              <td><strong>Reducing / Reallocating</strong></td>
+              <td>Triggered by style drift, inconsistency, or rising correlation overlap to protect both firm and trader.</td>
+            </tr>
+            <tr>
+              <td><strong>Separation</strong></td>
+              <td>Executed professionally and without drama when alignment breaks, keeping platform stability first.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 13 -->
+    <section class="card" id="sec13">
+      <div class="sec-num">Section 13</div>
+      <h2>What This Module Enables</h2>
+      <p>You now have a complete view of how trading, research, risk, operations, technology, governance, and capital allocation connect inside a live firm. Firm structure exists to keep risk-taking disciplined, repeatable, and survivable across cycles.</p>
+    </section>
+
+    <!-- Mastery Check -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // Text-size toggle (module_opt2_font_size)
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_opt2_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_opt2_font_size') || '18');
+
+      // Mobile sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // Progress checkboxes (module_opt2_chk_s1 .. s14)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_opt2_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_opt2_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // Interactive Architecture Comparison Toggle
+      var archData = {
+        integrated: {
+          title: 'Integrated Platform',
+          items: [
+            ['Communication', 'Cross-team visibility across trading, research, risk, and ops.'],
+            ['Research / Memory', 'Shared repositories, documentation standards, and central knowledge bases.'],
+            ['Risk Enforcement', 'Central risk budgets aligned directly alongside desks.'],
+            ['IT Policy', 'Centralized access controls, versioning, audit trails, and change management.'],
+            ['Capital Allocation', 'Managed explicitly across combined books and shared strategies.']
+          ]
+        },
+        pod: {
+          title: 'Multi-Manager Pod Shop',
+          items: [
+            ['Communication', 'Minimized between pods by design; structured escalation to central risk and ops.'],
+            ['Research / Memory', 'Codified in governance, tech, and risk frameworks since pods keep models separate.'],
+            ['Risk Enforcement', 'Independent books with strict local drawdown stops plus aggregate overlap monitoring.'],
+            ['IT Policy', 'Secure segmentation, controlled market access, prod/research split, and reliable logging.'],
+            ['Capital Allocation', 'Distributed across autonomous managers to achieve structural diversification.']
+          ]
+        }
+      };
+
+      var archPanel = document.getElementById('archPanel');
+      var archBtns = document.querySelectorAll('#archTabs .tab-btn');
+      function showArch(key) {
+        var data = archData[key] || archData.integrated;
+        var html = '<strong>' + data.title + '</strong><div class="arch-grid">';
+        data.items.forEach(function (pair) {
+          html += '<div class="arch-item"><strong>' + pair[0] + '</strong><span>' + pair[1] + '</span></div>';
+        });
+        html += '</div>';
+        if (archPanel) archPanel.innerHTML = html;
+        archBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-arch') === key);
+        });
+      }
+      archBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showArch(btn.getAttribute('data-arch'));
+        });
+      });
+      showArch('integrated');
+
+      // 4-question Mastery Check
+      var questions = [
+        {
+          q: '1. Why do data integrity and IT policy belong inside risk control?',
+          opts: [
+            'They prevent data corruption, unauthorized code changes, model drift, and silent operational losses.',
+            'They replace the need for VaR limits and drawdown stops.',
+            'They guarantee higher directional returns in volatile markets.'
+          ],
+          ans: 0,
+          exp: 'Bad inputs and uncontrolled code changes break books just as fast as market moves.'
+        },
+        {
+          q: '2. How does institutional memory differ between integrated platforms and pod shops?',
+          opts: [
+            'Integrated firms use shared research repositories; pod shops codify lessons in governance, tech, and risk frameworks.',
+            'Pod shops share all proprietary alpha models openly across every desk.',
+            'Integrated firms avoid documenting post-mortems.'
+          ],
+          ans: 0,
+          exp: 'Because pods isolate alpha research, platform memory lives in consistent risk, ops, and governance rules.'
+        },
+        {
+          q: '3. Why should traders be scaled on behavior and process stability rather than lucky P&L?',
+          opts: [
+            'Scaling assigns larger volatility exposure, so the trader must prove they can handle it consistently.',
+            'P&L is never tracked by risk committees.',
+            'Lucky streaks always persist indefinitely.'
+          ],
+          ans: 0,
+          exp: 'More capital means more volatility; scaling rewards repeatable process, not variance.'
+        },
+        {
+          q: '4. What does central risk monitor across independent pods in a multi-manager firm?',
+          opts: [
+            'Aggregate thematic and correlation overlap so pods do not unknowingly crowd the same trade.',
+            'Every single intraday limit order ticket manually.',
+            'Replacing each pod’s autonomous research models.'
+          ],
+          ans: 0,
+          exp: 'Even with local drawdown limits, overlapping bets across pods can create firm-wide concentration.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optional Module 3: Psychological Bias in Trading Systems</title>
+  <style>
+    /* Design tokens and blueprint grid surface */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 60px top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Fixed 280px left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main reading column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 920px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 34px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 30px;
+      margin-bottom: 24px;
+    }
+    .sec-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0 14px;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px 17px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 0.98rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.91rem; }
+
+    .svg-wrap {
+      margin: 18px 0 6px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 600px; }
+
+    .table-wrap { overflow-x: auto; margin: 16px 0 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 560px; }
+    th, td { border: 1px solid var(--border); padding: 11px 13px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; color: var(--ink); }
+
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 18px 0 6px;
+    }
+    .tool-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 15px 18px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .compare-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 13px;
+    }
+    .compare-item strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .compare-item span { font-size: 0.9rem; color: var(--ink); }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0 6px;
+    }
+    .callout strong { color: var(--accent); }
+
+    /* Mastery Check Quiz */
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Optional Module 3 — Psychological Bias</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 8</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="b1" /><a href="#sec1">1. The Evolutionary Mismatch</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="b2" /><a href="#sec2">2. Bias at the Analysis Stage</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="b3" /><a href="#sec3">3. Bias During the Trade</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="b4" /><a href="#sec4">4. Bias After the Trade</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="b5" /><a href="#sec5">5. From Bias to Failure Mode</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="b6" /><a href="#sec6">6. Quant vs. Discretionary</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="b7" /><a href="#sec7">7. Structural Implication</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="b8" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Optional Module 3</div>
+      <h1>Psychological Bias in Trading Systems</h1>
+      <p>Adaptive cognition degrades under live market conditions because trading rewards probabilistic reasoning and delayed feedback over fast, heuristic conviction. Structure—rules, models, limits, and governance—partially compensates by constraining where bias can act.</p>
+    </div>
+
+    <!-- Section 1 -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>The Evolutionary Mismatch</h2>
+      <p>Human decision-making evolved for immediacy, scarcity, and irreversible consequences. In those environments, speed, conviction, and heuristic shortcuts improved survival. Markets invert those conditions: they reward probabilistic reasoning, delayed feedback, tolerance of ambiguity, and repeated exposure to uncertainty.</p>
+      <p>Daniel Kahneman and Amos Tversky formalized this mismatch as cognitive bias—predictable deviations from rational inference driven by heuristic shortcuts. On a trading desk, biases operate as stable failure modes interacting with market structure, P&amp;L volatility, and institutional limits.</p>
+      <p>Bias enters at three points in the trade lifecycle: analysis, live decision-making, and post-trade evaluation. Without explicit structure, those three stages form a closed loop that reinforces error.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-stage closed-loop bias cycle from Analysis to During the Trade to Post-Trade Evaluation">
+          <defs>
+            <marker id="arrowNavy" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#1E3A5F" />
+            </marker>
+            <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#991B1B" />
+            </marker>
+          </defs>
+
+          <!-- Stage 1 -->
+          <rect x="20" y="20" width="205" height="68" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.6" />
+          <text x="122" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A5F">1. Analysis Stage</text>
+          <text x="122" y="69" text-anchor="middle" font-size="12" fill="#4B5563">Hypothesis &amp; pattern seeking</text>
+
+          <!-- Arrow 1 -> 2 -->
+          <line x1="225" y1="54" x2="270" y2="54" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arrowNavy)" />
+
+          <!-- Stage 2 -->
+          <rect x="278" y="20" width="205" height="68" rx="8" fill="#FFFBEB" stroke="#92400E" stroke-width="1.6" />
+          <text x="380" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">2. During the Trade</text>
+          <text x="380" y="69" text-anchor="middle" font-size="12" fill="#4B5563">Real-time stress &amp; P&amp;L swings</text>
+
+          <!-- Arrow 2 -> 3 -->
+          <line x1="483" y1="54" x2="528" y2="54" stroke="#1E3A5F" stroke-width="2" marker-end="url(#arrowNavy)" />
+
+          <!-- Stage 3 -->
+          <rect x="536" y="20" width="204" height="68" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.6" />
+          <text x="638" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#991B1B">3. Post-Trade Evaluation</text>
+          <text x="638" y="69" text-anchor="middle" font-size="12" fill="#4B5563">Noisy, delayed feedback</text>
+
+          <!-- Feedback loop arrow 3 -> 1 -->
+          <path d="M638,88 L638,128 L122,128 L122,95" fill="none" stroke="#991B1B" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowRed)" />
+          <rect x="304" y="114" width="152" height="26" rx="4" fill="#FEF2F2" stroke="#991B1B" stroke-width="1" />
+          <text x="380" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">Error Reinforced</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>Bias at the Analysis Stage</h2>
+      <p>During hypothesis formation, pattern recognition and causal attribution dominate. Under uncertainty, the mind prioritizes coherence over accuracy.</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Confirmation Bias</h4>
+          <p>Initial macro narratives, fundamental views, or signal interpretations anchor early. Confirming evidence gets amplified while disconfirming evidence is discounted or rationalized. In noisy markets, almost any position can appear justified.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Availability Bias</h4>
+          <p>Recent price moves, salient headlines, and crowded themes get overweighted against base rates. This drives late-cycle positioning and overreaction to information that is already priced.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Narrative Fallacy</h4>
+          <p>Random outcomes get converted into neat, retrofitted causal stories. That creates an illusion of understanding where multiple causal pathways coexist and noise dominates.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Overconfidence (Attribution Error)</h4>
+          <p>Winning outcomes get credited to insight while losses get blamed on exogenous shocks. Perceived edge grows faster than actual edge, driving excessive concentration and premature generalization from small samples.</p>
+        </div>
+      </div>
+      <p>Together, these biases harden beliefs and slow down adaptation when market regimes shift.</p>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>Bias During the Trade</h2>
+      <p>Once capital sits at risk, live P&amp;L feedback triggers emotional responses that override probabilistic judgment. Error shifts from flawed beliefs to misaligned behavior under stress.</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Loss Aversion</h4>
+          <p>Losses hurt more than equivalent gains feel rewarding. Traders lock in profits early for relief while holding losers in hope of a bounce, accumulating negative skew where infrequent severe losses wipe out many small gains.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Anchoring Bias</h4>
+          <p>Attention fixes on arbitrary reference points like entry price, recent highs, or published targets. Managing risk relative to stale anchors distorts stop placement, resizing, and exit timing.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Disposition Effect</h4>
+          <p>Winning positions get cut early and losing positions get extended. In trend-dominated markets, this directly inverts the optimal payoff shape.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Action Bias</h4>
+          <p>Under volatility, inactivity feels like failure. Unnecessary adjustments, signal overrides, and noise trades pile up transaction costs, slippage, and opportunity cost.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>Bias After the Trade</h2>
+      <p>Post-trade evaluation determines whether a desk corrects or reinforces mistakes. Markets supply noisy, delayed, probabilistic feedback; human cognition expects immediate, deterministic reinforcement.</p>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>Hindsight Bias</h4>
+          <p>Outcomes look predictable after the fact, erasing the alternative paths that were plausible at entry and stripping out variance information.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Outcome Bias</h4>
+          <p>Decisions get graded strictly on P&amp;L rather than decision quality. Sound losing trades are scrapped while flawed winners are reinforced, rewarding luck.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Recency Bias</h4>
+          <p>Recent results get overweighted. Drawdowns prompt strategy abandonment inside normal statistical bounds; winning streaks invite leverage expansion and looser rules.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Section 05</div>
+      <h2>From Bias to Failure Mode</h2>
+      <p>Bias hits P&amp;L when it produces repeatable, compounding loss patterns. Belief hardening delays exits, loss aversion blocks realization, anchoring bends risk limits, and outcome bias prevents correction.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Psychological Bias</th>
+              <th>Repeatable Economic Failure Mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Confirmation bias</strong></td>
+              <td>Thesis entrenchment and late exits</td>
+            </tr>
+            <tr>
+              <td><strong>Availability bias</strong></td>
+              <td>Cycle chasing and poor entry location</td>
+            </tr>
+            <tr>
+              <td><strong>Loss aversion + disposition effect</strong></td>
+              <td>Negative skew strategies</td>
+            </tr>
+            <tr>
+              <td><strong>Anchoring</strong></td>
+              <td>Reference-dependent risk control</td>
+            </tr>
+            <tr>
+              <td><strong>Action bias</strong></td>
+              <td>Overtrading and signal erosion</td>
+            </tr>
+            <tr>
+              <td><strong>Hindsight / outcome bias</strong></td>
+              <td>Strategy churn and false learning</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Section 06</div>
+      <h2>Quant vs. Discretionary: Bias Exposure</h2>
+      <p>The structural divide between discretionary and quantitative trading sits in where psychological bias operates. Quantitative trading contains bias rather than eliminating it, shifting the burden onto research governance.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Where Bias Operates</div>
+        <div class="tabs" id="biasTabs" role="tablist">
+          <button class="tab-btn active" data-mode="discretionary" type="button">Discretionary Trading</button>
+          <button class="tab-btn" data-mode="quantitative" type="button">Quantitative Trading</button>
+        </div>
+        <div class="tab-panel" id="biasPanel"></div>
+      </div>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="card" id="sec7">
+      <div class="sec-num">Section 07</div>
+      <h2>Structural Implication</h2>
+      <p>Psychological bias is an adaptive feature misaligned with market payoff distributions. Human cognition optimizes for coherence, safety, and narrative closure. Markets reward expectancy, variance control, and endurance.</p>
+      <div class="callout">
+        <strong>Design Principle:</strong> Durable trading frameworks—discretionary or systematic—constrain psychological degrees of freedom. Rules, models, position limits, and process discipline function directly as bias suppression mechanisms.
+      </div>
+    </section>
+
+    <!-- Mastery Check -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // Text-size toggle (module_opt3_font_size)
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_opt3_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_opt3_font_size') || '18');
+
+      // Mobile sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // Progress checkboxes (module_opt3_chk_b1 .. b8)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_opt3_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_opt3_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // Interactive Quant vs. Discretionary Bias Switcher
+      var biasData = {
+        discretionary: {
+          title: 'Discretionary Trading — Continuous Bias Exposure',
+          items: [
+            ['Where Bias Strikes', 'Continuously at execution and trade management, under live uncertainty and real-time P&L feedback.'],
+            ['Primary Failure Modes', 'Loss aversion, anchoring to entry price, action bias, and thesis entrenchment during drawdowns.'],
+            ['Defense Mechanism', 'Self-regulation, strict stops, pre-trade checklists, and external risk limits.'],
+            ['Stress Degradation', 'Discipline weakens as complexity, volatility, and drawdown raise cognitive load past human capacity.']
+          ]
+        },
+        quantitative: {
+          title: 'Quantitative Trading — Episodic Upstream Bias Exposure',
+          items: [
+            ['Where Bias Strikes', 'Relocated upstream into model design, validation, feature selection, and governance decisions.'],
+            ['Primary Failure Modes', 'Overfitting replacing confirmation bias, narrative-driven feature selection, model attachment, and drawdown overrides.'],
+            ['Defense Mechanism', 'Formalized rules before exposure, out-of-sample discipline, and strict research governance.'],
+            ['Core Trade-Off', 'Trade-level loss aversion and action bias drop materially; weak governance lets bias re-enter at scale.']
+          ]
+        }
+      };
+
+      var biasPanel = document.getElementById('biasPanel');
+      var biasBtns = document.querySelectorAll('#biasTabs .tab-btn');
+      function showBiasMode(key) {
+        var data = biasData[key] || biasData.discretionary;
+        var html = '<strong>' + data.title + '</strong><div class="compare-grid">';
+        data.items.forEach(function (pair) {
+          html += '<div class="compare-item"><strong>' + pair[0] + '</strong><span>' + pair[1] + '</span></div>';
+        });
+        html += '</div>';
+        if (biasPanel) biasPanel.innerHTML = html;
+        biasBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === key);
+        });
+      }
+      biasBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showBiasMode(btn.getAttribute('data-mode'));
+        });
+      });
+      showBiasMode('discretionary');
+
+      // 4-question Mastery Check
+      var questions = [
+        {
+          q: '1. Which bias converts stochastic market outcomes into coherent, retrofitted causal stories?',
+          opts: [
+            'Narrative fallacy',
+            'Anchoring bias',
+            'Action bias'
+          ],
+          ans: 0,
+          exp: 'Narrative fallacy retrofits causal explanations onto random outcomes, creating an illusion of understanding.'
+        },
+        {
+          q: '2. What payoff shape results when loss aversion and the disposition effect cut winners early and extend losers?',
+          opts: [
+            'Positive skew with capped downside',
+            'Negative skew',
+            'Symmetric normal distribution'
+          ],
+          ans: 1,
+          exp: 'Realizing small gains quickly while holding large losses builds negative skew across the portfolio.'
+        },
+        {
+          q: '3. Under quantitative trading, where does confirmation bias typically relocate?',
+          opts: [
+            'It disappears completely once code goes live.',
+            'Overfitting and narrative-driven feature selection upstream.',
+            'Intraday manual stop-loss widening.'
+          ],
+          ans: 1,
+          exp: 'Quant relocates bias upstream into research, validation, feature selection, and model attachment.'
+        },
+        {
+          q: '4. Which bias evaluates a trade strictly by its P&L result rather than the quality of the decision at the time?',
+          opts: [
+            'Outcome bias',
+            'Availability bias',
+            'Loss aversion'
+          ],
+          ans: 0,
+          exp: 'Outcome bias discards sound losing decisions and reinforces lucky, flawed ones.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
