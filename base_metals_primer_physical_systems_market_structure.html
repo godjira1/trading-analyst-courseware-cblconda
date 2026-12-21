@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base Metals Primer</title>
+  <style>
+    /* Design tokens and warm-paper blueprint grid */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.62;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 60px top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Collapsible 280px left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main reading column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 960px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.42rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    h3 { font-size: 1.06rem; margin: 18px 0 8px; color: var(--accent); }
+    p { margin: 0 0 14px; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 28px;
+      margin-bottom: 26px;
+    }
+    .sec-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px 17px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 0.98rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.9rem; }
+    .mini-card ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 13px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+      font-size: 0.93rem;
+    }
+    .callout strong { color: var(--accent); }
+
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 600px; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; color: var(--ink); }
+
+    .svg-wrap {
+      margin: 18px 0;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 620px; }
+
+    /* Interactive Tools */
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 18px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 15px 18px;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .kv-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .kv-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .kv-val { font-size: 0.89rem; color: var(--ink); }
+
+    /* Mastery Check Quiz */
+    .q-block { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.88rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 16px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Base Metals Primer</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 9</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="bm1" /><a href="#part1">Part I — Orientation (Sec 1–3)</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="bm2" /><a href="#part2">Part II — Supply &amp; Geology (Sec 4–6)</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="bm3" /><a href="#part3">Part III — Processing &amp; TC/RCs (Sec 7–9)</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="bm4" /><a href="#part4">Part IV — Inventory &amp; Scrap (Sec 10–12)</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="bm5" /><a href="#part5">Part V — Demand &amp; Substitution (Sec 13–15)</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="bm6" /><a href="#part6">Part VI — Price &amp; Paper (Sec 16–18)</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="bm7" /><a href="#part7">Part VII — System Maps (Sec 19–21)</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="bm8" /><a href="#part8">Part VIII — Failure Modes (Sec 22–24)</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="bm9" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Commodity Desk Reference — Base Metals</div>
+      <h1>Base Metals Primer: Physical Systems &amp; Market Structure</h1>
+      <p>Distilled desk reference across all 8 Parts (24 sections): supply concentration, concentrate quality, smelters, TC/RCs, warehouse queues, scrap lag, China demand, delivery rules, metal-specific system maps, and failure modes. Core rule: price responds to the tightest link in the chain, not the headline global balance.</p>
+    </div>
+
+    <!-- PART I -->
+    <section class="card" id="part1">
+      <div class="sec-num">Part I — Sections 1–3</div>
+      <h2>Orientation: How Metals Actually Trade</h2>
+
+      <h3>1. Copper as the Reference Metal</h3>
+      <p>Copper leads the complex because structural supply rigidity, broad industrial demand (grid, construction, manufacturing, transport), and thin deliverable exchange buffers collide there first. Chile and Peru dominate mine output via large porphyry deposits; disruptions hit the foundation with no fast replacement.</p>
+      <p><strong>2019–2022 cycle:</strong> Post-COVID mine disruptions and delayed capex collided with rebounding Chinese industrial demand. Prices rallied, exchange stocks drained, and Cash–3M backwardation appeared despite physical storability—driven by mobilization constraints rather than total absence of metal.</p>
+
+      <h3>2. Why Metals Do Not Behave Like Oil</h3>
+      <p>Oil clears via deep inventories and liquid benchmark substitution. In metals, storage does not equal availability. Delivery specification, brand approval, location, ownership, and processing bottlenecks slow mobilization across every stage.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metal</th>
+              <th>Usable Availability</th>
+              <th>Financing &amp; Storage</th>
+              <th>Smelter / Processing Constraint</th>
+              <th>Curve Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Copper</strong></td>
+              <td>Thin exchange buffers; constrained by brand, location, and owner willingness to deliver.</td>
+              <td>Moderate; off-exchange financing can lock up stock despite reported surplus.</td>
+              <td>Concentrate quality (arsenic), TC/RC compression, China smelter resilience.</td>
+              <td>Backwardation signals deliverability and mobilization stress.</td>
+            </tr>
+            <tr>
+              <td><strong>Aluminum</strong></td>
+              <td>Extensive, durable, standardized stock held off-exchange.</td>
+              <td>Dominant; cheap financing absorbs surplus into long-term carry.</td>
+              <td>Electricity-intensive smelting; discrete curtailments on power spikes.</td>
+              <td>Persistent contango; stress surfaces in regional premia, not spreads.</td>
+            </tr>
+            <tr>
+              <td><strong>Zinc</strong></td>
+              <td>Thin buffers; narrow, cyclical demand base (galvanizing).</td>
+              <td>Limited buffering capacity compared with aluminum.</td>
+              <td>Smelter-constrained; sensitive to power costs and environmental shutdowns.</td>
+              <td>Abrupt, sharp backwardation spikes that unwind quickly once smelting returns.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. What Actually Moves Metal Prices</h3>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Mine News</h4>
+          <p>Visible and intuitive, but impact depends on stock buffers. Matters most when smelter capacity or deliverable inventories are already thin.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Smelter News</h4>
+          <p>Higher impact, less immediate press. Outages, power cuts, and inspections squeeze refined metal directly while backing up ore upstream.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Inventory Headlines</h4>
+          <p>Frequently misread. Warranting shifts and load-out rules swing reported exchange stocks without changing real supply-demand balance.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Logistics &amp; Macro</h4>
+          <p>Port congestion and shipping delays sustain regional tightness. Macro shifts discount future stress unevenly: copper leads, aluminum lags, zinc overshoots.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART II -->
+    <section class="card" id="part2">
+      <div class="sec-num">Part II — Sections 4–6</div>
+      <h2>Supply: Geology Through Production</h2>
+
+      <h3>4. Where Metal Actually Comes From</h3>
+      <ul>
+        <li><strong>Copper:</strong> Concentrated in the Andes (Chile, Peru — Escondida, Collahuasi, Antamina) plus Africa. Site-specific water, labor, power, and regulatory risks do not diversify away.</li>
+        <li><strong>Aluminum:</strong> Segmented chain — bauxite (Australia, Guinea, Brazil) → alumina refining → power-intensive smelting (China, Middle East, Russia, North America).</li>
+        <li><strong>Zinc / Lead:</strong> Legacy districts (China, Australia, Central Asia, Europe). Heavy by-product output ties supply to primary host-metal economics rather than zinc or lead price alone.</li>
+        <li><strong>Nickel &amp; Tin:</strong> Extreme concentration — Indonesia dominates laterite nickel (policy/export controls); tin relies on a handful of narrow assets.</li>
+      </ul>
+
+      <h3>5. Grades, Decline, and Depletion</h3>
+      <p><strong>Flat output ≠ flat supply.</strong> Mature Andean copper porphyries have decayed below 1% head grade. Higher throughput, blending, and deeper pits (higher strip ratios, haul distances, water/energy draw) mask <em>hidden depletion</em> while stripping slack out of the system.</p>
+      <p>Economic reserves are accounting constructs tied to price and cost assumptions. Upcycles inflate reserves on paper; downcycles wipe them out via reclassification without moving rock underground.</p>
+
+      <h3>6. Why Supply Elasticity Is Mostly a Myth</h3>
+      <ul>
+        <li><strong>Discovery → production:</strong> 10+ years across exploration, feasibility, permitting, financing, and ramp-up.</li>
+        <li><strong>Permitting &amp; social license:</strong> Asymmetric risk — delays and cancellations are routine; accelerations are rare.</li>
+        <li><strong>Capital discipline:</strong> Balance-sheet repair dominates after downturns, slowing sanctioning even at high spot prices.</li>
+        <li><strong>By-product distortion &amp; scrap lag:</strong> Secondary outputs follow host metals; scrap collection lags quarters or years.</li>
+      </ul>
+    </section>
+
+    <!-- PART III -->
+    <section class="card" id="part3">
+      <div class="sec-num">Part III — Sections 7–9</div>
+      <h2>Processing: The Real Bottleneck</h2>
+
+      <h3>7. Concentrates Are Not Metal</h3>
+      <p>Beneficiated concentrates contain sulfur, iron, moisture, and <strong>penalty elements</strong> (arsenic, mercury, antimony, bismuth, fluorine, chlorine). When impurity levels rise or smelter tolerances tighten, concentrate becomes economically stranded—ample mine tonnage coexists with refined metal shortages.</p>
+
+      <h3>8. Smelters as Gatekeepers</h3>
+      <p>Smelters are capital-intensive, steady-state units clustered in East Asia (China copper) and Europe/China (zinc). They fail <strong>discretely</strong>, not smoothly. Binary environmental enforcement, power-price spikes, and feedstock incompatibility take capacity offline for months.</p>
+
+      <h3>9. TC/RCs as the System’s Stress Gauge</h3>
+      <p>Treatment and Refining Charges (TC/RCs) measure miner payment to smelters for conversion. They compress quickly when concentrates tighten and recover slowly when supply loosens—acting as a <strong>leading indicator</strong> of processing stress months before visible refined stocks move.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: TC/RC Regime Toggle</div>
+        <div class="tabs" id="tcTabs" role="tablist">
+          <button class="tab-btn active" data-tc="tight" type="button">Tight Concentrate / Low TC-RCs</button>
+          <button class="tab-btn" data-tc="ample" type="button">Ample Concentrate / High TC-RCs</button>
+        </div>
+        <div class="tab-panel" id="tcPanel"></div>
+      </div>
+    </section>
+
+    <!-- PART IV -->
+    <section class="card" id="part4">
+      <div class="sec-num">Part IV — Sections 10–12</div>
+      <h2>Inventory, Storage &amp; Illusions</h2>
+
+      <h3>10. What Inventory Numbers Really Represent</h3>
+      <p>Exchange-reported stocks cover only refined, spec-compliant, approved-brand metal inside registered warehouses. Bonded zones, merchant stocks, and semi-fabricates sit outside view. Visible stocks drain first under stress (confirmation, not origin), making headline <strong>"days of demand"</strong> ratios misleading because they assume instant global mobilization.</p>
+
+      <h3>11. Warehouses, Queues, and Trapped Metal</h3>
+      <p><strong>On-warrant vs. off-warrant:</strong> Administrative re-warranting moves reported stocks sharply with zero physical shipment. Warehouse operators earn daily rent with limited incentive to exceed mandated load-out caps, forming queues where metal exists visibly but cannot reach buyers on time.</p>
+
+      <h3>12. Scrap and Secondary Supply</h3>
+      <ul>
+        <li><strong>Prompt scrap:</strong> Clean manufacturing offcuts tied directly to current industrial runs.</li>
+        <li><strong>Obsolete scrap:</strong> End-of-life products; chemically diverse, contaminated, and tied to slow demolition cycles.</li>
+        <li><strong>Structural role:</strong> Quality dispersion, collection lags, processing caps, and trade restrictions mean scrap <strong>dampens cycles over long horizons</strong>—it never resolves acute short-term stress.</li>
+      </ul>
+    </section>
+
+    <!-- PART V -->
+    <section class="card" id="part5">
+      <div class="sec-num">Part V — Sections 13–15</div>
+      <h2>Demand: Real End Use, Not Macro Hand-Waving</h2>
+
+      <h3>13. China Demand Decomposed</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Demand Channel</th>
+              <th>Primary Metal Sensitivity</th>
+              <th>Driver &amp; Policy Lag</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Grid / Power Infrastructure</strong></td>
+              <td>Copper (primary), Aluminum</td>
+              <td>Counter-cyclical stimulus &amp; utility plans; lags quarters from funding approval to draw.</td>
+            </tr>
+            <tr>
+              <td><strong>Property &amp; Construction</strong></td>
+              <td>Zinc (galvanizing), Aluminum, Copper (wiring)</td>
+              <td>Developer balance sheets &amp; financing; delayed unwind as active builds finish.</td>
+            </tr>
+            <tr>
+              <td><strong>Manufacturing / Exports</strong></td>
+              <td>Aluminum, Zinc (broader copper dilution)</td>
+              <td>External industrial cycles, FX, and trade policy; faster short-term turn.</td>
+            </tr>
+            <tr>
+              <td><strong>Energy Transition</strong></td>
+              <td>Copper (electrification), Aluminum (lightweighting)</td>
+              <td>High growth rate, smaller current tonnage base; long staged project rollout.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>14. Energy Transition: Timing Mismatches</h3>
+      <p>Policy headlines reprice futures instantly; physical draw from grid builds, renewables, and EV plants arrives years later. Markets oscillate repeatedly between front-running expected scarcity and retracing when near-term tonnage lags the narrative.</p>
+
+      <h3>15. Demand Destruction and Substitution</h3>
+      <p>Destruction begins with <strong>postponement</strong> (delayed builds, shorter runs), not cancellation. Substitution (such as copper → aluminum in cables) requires re-engineering, certification, and tooling over years. Substitution runs asymmetrically: aluminum replaces copper in power lines, while zinc (galvanizing) and specialty nickel have few direct substitutes.</p>
+    </section>
+
+    <!-- PART VI -->
+    <section class="card" id="part6">
+      <div class="sec-num">Part VI — Sections 16–18</div>
+      <h2>Price Formation &amp; Paper Markets</h2>
+
+      <h3>16. Futures Are About Delivery Rules, Not Forecasts</h3>
+      <p>Front-month pricing adjudicates who pays for physical constraint inside contract rules: form, approved brand, and warehouse location. Near expiry, thin deliverable stocks force immediate rationing and backwardation regardless of multi-year surplus forecasts.</p>
+
+      <h3>17. Spreads as Stress Signals</h3>
+      <p><strong>Cash–3M spread:</strong> Normal regimes reflect carry (storage + financing). Inversion into backwardation signals immediate scarcity of mobilizable metal. <strong>LME–SHFE spreads:</strong> Widen when logistics, policy, or capital controls trap metal inside one region.</p>
+
+      <h3>18. Flow Regimes</h3>
+      <ul>
+        <li><strong>Producers:</strong> Hedge selectively after rallies in deferred months (caps back end, not prompt).</li>
+        <li><strong>Consumers:</strong> Hedge front-end margin exposure, amplifying prompt backwardation during stress.</li>
+        <li><strong>Merchants:</strong> Arbitrage physical vs. paper and run inventory; cheap financing smooths vol, tight financing accelerates spikes.</li>
+        <li><strong>CTAs / Macro Funds:</strong> Respond to trends and macro growth; amplify moves when aligned with physical stress.</li>
+      </ul>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Spread &amp; Headline Diagnostic</div>
+        <div class="tabs" id="diagTabs" role="tablist">
+          <button class="tab-btn active" data-diag="true" type="button">True Physical Tightness</button>
+          <button class="tab-btn" data-diag="false" type="button">False Tightness</button>
+          <button class="tab-btn" data-diag="spec" type="button">Speculative Surge</button>
+        </div>
+        <div class="tab-panel" id="diagPanel"></div>
+      </div>
+    </section>
+
+    <!-- PART VII -->
+    <section class="card" id="part7">
+      <div class="sec-num">Part VII — Sections 19–21</div>
+      <h2>Metal-Specific System Maps</h2>
+
+      <h3>19. Copper: Full System Loop</h3>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 820 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Copper Full System Loop from Geology and Grade Decay to Financial Flow Amplification">
+          <defs>
+            <marker id="cuArr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+              <path d="M0,0 L0,7 L8,3.5 z" fill="#1E3A5F" />
+            </marker>
+            <marker id="cuRed" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+              <path d="M0,0 L0,7 L8,3.5 z" fill="#991B1B" />
+            </marker>
+          </defs>
+
+          <!-- Top Row (Left to Right) -->
+          <rect x="14" y="22" width="176" height="62" rx="7" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.6" />
+          <text x="102" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A5F">1. Geology / Grade Decay</text>
+          <text x="102" y="68" text-anchor="middle" font-size="11" fill="#4B5563">Andes porphyries &lt;1% Cu</text>
+
+          <line x1="190" y1="53" x2="216" y2="53" stroke="#1E3A5F" stroke-width="2" marker-end="url(#cuArr)" />
+
+          <rect x="220" y="22" width="176" height="62" rx="7" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.6" />
+          <text x="308" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A5F">2. Impure Concentrates</text>
+          <text x="308" y="68" text-anchor="middle" font-size="11" fill="#4B5563">Arsenic &amp; blending limits</text>
+
+          <line x1="396" y1="53" x2="422" y2="53" stroke="#1E3A5F" stroke-width="2" marker-end="url(#cuArr)" />
+
+          <rect x="426" y="22" width="176" height="62" rx="7" fill="#FFFBEB" stroke="#92400E" stroke-width="1.6" />
+          <text x="514" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">3. Low TC/RCs</text>
+          <text x="514" y="68" text-anchor="middle" font-size="11" fill="#4B5563">Squeezed smelter margins</text>
+
+          <line x1="602" y1="53" x2="628" y2="53" stroke="#1E3A5F" stroke-width="2" marker-end="url(#cuArr)" />
+
+          <rect x="632" y="22" width="174" height="62" rx="7" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.6" />
+          <text x="719" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">4. Smelter Fragility</text>
+          <text x="719" y="68" text-anchor="middle" font-size="11" fill="#4B5563">Outages &amp; deferred maint.</text>
+
+          <!-- Connector down from 4 to 5 -->
+          <path d="M 719 84 L 719 108 L 690 108 L 690 124" fill="none" stroke="#991B1B" stroke-width="2" marker-end="url(#cuRed)" />
+
+          <!-- Bottom Row (Right to Left) -->
+          <rect x="556" y="128" width="234" height="62" rx="7" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.6" />
+          <text x="673" y="154" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">5. Thin Deliverable Stocks</text>
+          <text x="673" y="174" text-anchor="middle" font-size="11" fill="#4B5563">Brand / location / queue traps</text>
+
+          <line x1="556" y1="159" x2="520" y2="159" stroke="#991B1B" stroke-width="2" marker-end="url(#cuRed)" />
+
+          <rect x="284" y="128" width="232" height="62" rx="7" fill="#FFFBEB" stroke="#92400E" stroke-width="1.6" />
+          <text x="400" y="154" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">6. Cash–3M Backwardation</text>
+          <text x="400" y="174" text-anchor="middle" font-size="11" fill="#4B5563">Prompt mobilization stress</text>
+
+          <line x1="284" y1="159" x2="248" y2="159" stroke="#991B1B" stroke-width="2" marker-end="url(#cuRed)" />
+
+          <rect x="22" y="128" width="222" height="62" rx="7" fill="#F0FDF4" stroke="#166534" stroke-width="1.6" />
+          <text x="133" y="154" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">7. Financial Flow Amplification</text>
+          <text x="133" y="174" text-anchor="middle" font-size="11" fill="#4B5563">CTAs, consumers &amp; macro align</text>
+
+          <!-- Return feedback line -->
+          <path d="M 133 190 L 133 214 L 780 214" fill="none" stroke="#9CA3AF" stroke-width="1.4" stroke-dasharray="5 4" />
+          <text x="410" y="210" text-anchor="middle" font-size="10.5" fill="#4B5563">Relief requires easing at least one physical link — typically unfolds over long horizons</text>
+        </svg>
+      </div>
+
+      <h3>20–21. Aluminum, Zinc, Lead, Nickel &amp; Tin</h3>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Aluminum — Power, Politics &amp; Premia</h4>
+          <p>Energy-intensive smelting drives curtailments when electricity spikes. Large durable off-exchange inventories keep futures in contango; tightness expresses in <strong>regional premia</strong>. High recycling caps extremes.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Zinc — Smelter-Constrained Spikes</h4>
+          <p>Demand anchored in galvanizing. Concentrated, power- and regulation-sensitive smelters with thin stocks trigger sharp, unstable backwardation spikes that clear rapidly once smelters restart.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Lead — Closed Battery Recycling Loop</h4>
+          <p>Anchored in automotive and backup batteries with high secondary recycling. Less reactive to mine news; sensitive to collection, environmental, and recycling-chain bottlenecks.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Nickel &amp; Tin — Concentration &amp; Fragility</h4>
+          <p>Nickel splits into class-1 vs. battery forms, dominated by Indonesian laterite policy. Tin has extreme mine concentration, thin liquidity, and electronics-driven demand—high episodic volatility.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART VIII -->
+    <section class="card" id="part8">
+      <div class="sec-num">Part VIII — Sections 22–24</div>
+      <h2>Failure Modes &amp; Stress Regimes</h2>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>22. False Tightness</h4>
+          <p>Triggered by inventory reclassification (on-/off-warrant moves), temporary port congestion, or front-month positioning in thin books. Distinguished by lack of TC/RC compression or smelter stress—reverses once metal re-warrants or bottlenecks clear.</p>
+        </div>
+        <div class="mini-card">
+          <h4>23. Squeezes &amp; Rule Changes</h4>
+          <p>Open interest requiring delivery exceeds mobilizable metal inside contract specs. Exchange intervention (spec changes, settlement extensions, forced cash settlement) caps extremes but causes asymmetric loss of trust, thinner liquidity, and degraded price signals.</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>24. Structural Regime Shifts:</strong> Repeated supply impairment, institutional rule changes, or permanent demand shifts create state changes rather than cycles. Path dependence alters what participants view as "normal" inventories and spreads—rendering backward-looking historical analogues unreliable.
+      </div>
+    </section>
+
+    <!-- MASTERY CHECK -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // 1. Persistent A / A+ / A++ font-size toggle
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_bm_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_bm_font_size') || '18');
+
+      // 2. Responsive sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // 3. Progress bar & checkboxes (module_bm_chk_bm1 .. bm9)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_bm_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_bm_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // 4. Interactive TC/RC Regime Toggle
+      var tcData = {
+        tight: {
+          title: 'Tight Concentrate / Low TC-RCs (Miner Leverage)',
+          smelter: 'Compressed margins; smelters compete aggressively for feed and may concede on impurity penalties or defer maintenance.',
+          miner: 'Stronger mine netbacks incentivize higher throughput and grade dilution, worsening future concentrate quality.',
+          refined: 'High outage and curtailment risk downstream. Often leads refined stock drawdowns and Cash–3M backwardation.'
+        },
+        ample: {
+          title: 'Ample Concentrate / High TC-RCs (Smelter Leverage)',
+          smelter: 'Healthy processing margins; smelters run high utilization and enforce strict quality/impurity specs.',
+          miner: 'Lower netbacks pressure marginal, high-impurity, or high-cost mines to blend better or defer output.',
+          refined: 'Lower conversion bottleneck risk. Refined supply builds more readily unless power or regulatory limits intervene.'
+        }
+      };
+      var tcPanel = document.getElementById('tcPanel');
+      var tcBtns = document.querySelectorAll('#tcTabs .tab-btn');
+      function showTc(key) {
+        var d = tcData[key] || tcData.tight;
+        if (tcPanel) {
+          tcPanel.innerHTML =
+            '<strong>' + d.title + '</strong>' +
+            '<div class="kv-grid">' +
+              '<div class="kv-item"><div class="kv-label">Smelter Margins</div><div class="kv-val">' + d.smelter + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Mine Netbacks</div><div class="kv-val">' + d.miner + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Refined Metal Risk</div><div class="kv-val">' + d.refined + '</div></div>' +
+            '</div>';
+        }
+        tcBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tc') === key);
+        });
+      }
+      tcBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showTc(btn.getAttribute('data-tc'));
+        });
+      });
+      showTc('tight');
+
+      // 5. Interactive Spread & Headline Diagnostic Switcher
+      var diagData = {
+        true: {
+          title: 'True Physical Tightness',
+          spreads: 'Aggressive Cash–3M backwardation sustained alongside wide regional premia or LME–SHFE arb pull.',
+          tcrc: 'Compressing TC/RCs, smelter maintenance/curtailments, or rising impurity rejection.',
+          stocks: 'Steady drain in deliverable on-warrant metal across locations with slow replenishment.'
+        },
+        false: {
+          title: 'False Tightness (Mirage)',
+          spreads: 'Brief front-end pop that relaxes once administrative or logistical delays clear.',
+          tcrc: 'Stable TC/RCs and normal smelter run rates; no upstream processing strain.',
+          stocks: 'Abrupt on-/off-warrant reclassification or queue delays without real metal leaving the system.'
+        },
+        spec: {
+          title: 'Speculative Surge',
+          spreads: 'Flat price rallies sharply while Cash–3M stays flat or in comfortable contango.',
+          tcrc: 'No supporting compression in processing charges or spot concentrate stress.',
+          stocks: 'Visible stocks flat or building; driven by macro/CTA flows and narrative headlines.'
+        }
+      };
+      var diagPanel = document.getElementById('diagPanel');
+      var diagBtns = document.querySelectorAll('#diagTabs .tab-btn');
+      function showDiag(key) {
+        var d = diagData[key] || diagData.true;
+        if (diagPanel) {
+          diagPanel.innerHTML =
+            '<strong>' + d.title + '</strong>' +
+            '<div class="kv-grid">' +
+              '<div class="kv-item"><div class="kv-label">Spread Signature</div><div class="kv-val">' + d.spreads + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">TC/RC &amp; Smelters</div><div class="kv-val">' + d.tcrc + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Inventory Signal</div><div class="kv-val">' + d.stocks + '</div></div>' +
+            '</div>';
+        }
+        diagBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-diag') === key);
+        });
+      }
+      diagBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showDiag(btn.getAttribute('data-diag'));
+        });
+      });
+      showDiag('true');
+
+      // 6. 5-Question Mastery Check
+      var questions = [
+        {
+          q: '1. Why do aluminum futures curves typically remain in contango even when physical buyers face tightness, unlike copper?',
+          opts: [
+            'Aluminum has large, durable off-exchange financed inventories; regional stress shows up in premia rather than sustained backwardation.',
+            'Aluminum cannot be stored in exchange warehouses.',
+            'Copper smelting uses zero electricity.'
+          ],
+          ans: 0,
+          exp: 'Standardization and easy financing anchor aluminum curves in carry; regional bottlenecks widen delivered premia.'
+        },
+        {
+          q: '2. Why are TC/RCs considered a leading indicator of stress in base metals?',
+          opts: [
+            'They only update five years after exchange inventories empty.',
+            'They are negotiated ahead of visible stock moves and reflect concentrate quality, processing scarcity, and smelter margin fragility.',
+            'They measure retail equity positioning in mining stocks.'
+          ],
+          ans: 1,
+          exp: 'Collapsing TC/RCs flag tight or impure concentrate feeds and squeeze smelters months before refined stocks drain.'
+        },
+        {
+          q: '3. How can exchange-reported metal appear trapped behind warehouse queues even while stocks look ample?',
+          opts: [
+            'Daily rent accrues to operators while load-out rates are capped below load-in rates, slowing physical release.',
+            'Metal evaporates inside approved warehouses during summer.',
+            'Off-warrant metal must be mined a second time before shipping.'
+          ],
+          ans: 0,
+          exp: 'Warehouses act as gates rather than open reservoirs: release velocity limits mobilization during nearby stress.'
+        },
+        {
+          q: '4. Why does scrap fail to resolve acute short-term refined metal shortages?',
+          opts: [
+            'Scrap is chemically identical to refined cathode in every application.',
+            'Obsolete scrap lags quarters or years in collection, carries quality dispersion, and hits processing/trade caps.',
+            'Scrap supply always falls to zero when metal prices rise.'
+          ],
+          ans: 1,
+          exp: 'Secondary supply dampens long cycles but responds too slowly to relieve acute prompt tightness.'
+        },
+        {
+          q: '5. Which signature best distinguishes False Tightness from True Physical Tightness?',
+          opts: [
+            'Flat price rallies alongside flat TC/RCs and administrative on-/off-warrant stock shifts rather than sustained drawdown.',
+            'Sustained Cash–3M backwardation, collapsing TC/RCs, and multi-region deliverable stock depletion.',
+            'Smelters curtailing output simultaneously due to power spikes.'
+          ],
+          ans: 0,
+          exp: 'True tightness reinforces across layers (spreads, TC/RCs, smelters, stocks); false tightness lacks processing-layer confirmation.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Primer to Petroleo — Part 1 (Parts A–E)</title>
+  <style>
+    /* Design tokens and warm-paper blueprint grid */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.62;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 60px top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Collapsible left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main reading column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 960px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.42rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    h3 { font-size: 1.08rem; margin: 20px 0 8px; color: var(--accent); }
+    p { margin: 0 0 14px; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 28px;
+      margin-bottom: 26px;
+    }
+    .sec-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px 17px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 0.98rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.9rem; }
+    .mini-card ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 13px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+      font-size: 0.93rem;
+    }
+    .callout strong { color: var(--accent); }
+
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 580px; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; color: var(--ink); }
+
+    .svg-wrap {
+      margin: 18px 0;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 600px; }
+
+    /* Interactive Tools */
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 18px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 15px 18px;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .kv-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .kv-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .kv-val { font-size: 0.89rem; color: var(--ink); }
+
+    /* Mastery Check Quiz */
+    .q-block { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.88rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 16px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Primer to Petroleo — Part 1</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 7</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="pp1" /><a href="#partA">Part A — Foundations</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp2" /><a href="#partB">Part B — Geology &amp; Origins</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp3" /><a href="#partC">Part C — Quality &amp; Yields</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp4" /><a href="#partD">Part D — Benchmarks</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp5" /><a href="#partE">Part E — Refining Systems</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp6" /><a href="#lookup">Crude → Refining Lookup</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp7" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Petroleum Primer — Part 1</div>
+      <h1>Primer to Petroleo (Parts A–E)</h1>
+      <p>A distilled desk reference covering molecular fundamentals, LP economics, logistics, geology, crude quality, global benchmarks, and refining systems. Built for rapid lookup and physical intuition across crude and product books.</p>
+    </div>
+
+    <!-- PART A -->
+    <section class="card" id="partA">
+      <div class="sec-num">Part A</div>
+      <h2>Foundational Framework</h2>
+
+      <h3>A1. Molecular &amp; Physical Fundamentals</h3>
+      <p>Crude oil is a mixture of hydrocarbon families plus heteroatoms (sulfur, nitrogen, oxygen) and trace metals. Composition dictates boiling behavior, cracking yield, and catalyst penalties.</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Hydrocarbon Families</h4>
+          <ul>
+            <li><strong>Paraffins / Iso-paraffins:</strong> Crack cleanly to light products; predictable boiling.</li>
+            <li><strong>Naphthenes:</strong> Cyclic paraffins; anchor jet and diesel yields.</li>
+            <li><strong>Aromatics:</strong> Raise octane, density, and thermal stability.</li>
+            <li><strong>Olefins:</strong> Rare in raw crude; formed in FCC units; boost octane but risk gums.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>Core Physical Metrics</h4>
+          <ul>
+            <li><strong>TBP Curve:</strong> Boiling-range map (C5–C12 naphtha, C13–C20 distillate, C30+ resid).</li>
+            <li><strong>API Gravity:</strong> Density shorthand; light crudes yield more naphtha/distillate, less resid.</li>
+            <li><strong>Sulfur:</strong> Drives hydrotreating severity and hydrogen burn; concentrates in heavier cuts.</li>
+            <li><strong>Metals (Ni/V) &amp; TAN:</strong> Ni/V poison catalysts; high TAN corrodes metallurgy.</li>
+            <li><strong>Light Ends / NGLs:</strong> Methane–butanes set RVP limits and LPG/naphtha balance.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>A2. Refinery Economic Logic</h3>
+      <p>Modern refineries run on <strong>linear programming (LP)</strong> to maximize gross margin subject to hardware, hydrogen, and spec constraints. LP uses <strong>true yields</strong> (which shift with feed sulfur, metals, catalyst age, and severity) rather than static notional yields.</p>
+      <ul>
+        <li><strong>Hydrogen balance:</strong> Consumed by hydrotreating, hydrocracking, and saturation. Scarce hydrogen tilts slates toward sweeter barrels.</li>
+        <li><strong>Cut-point shifts:</strong> Moving distillation boundaries pushes marginal molecules between naphtha, jet, diesel, VGO, and resid pools.</li>
+        <li><strong>Blending specs:</strong> Gasoline (octane, RVP, sulfur, aromatics), diesel (sulfur, cetane, cloud point), and jet (freeze point) bind margins independently of crude runs.</li>
+        <li><strong>Value-in-Use (VIU):</strong> Product cracks × yields minus processing, hydrogen, catalyst, and resid-disposal costs.</li>
+      </ul>
+
+      <h3>A3. Logistics &amp; Price Transmission</h3>
+      <p>Physical arbitrage clears on <strong>delivered-cost parity</strong>: origin price plus freight, canal fees, tariffs, demurrage, and quality adjustments.</p>
+      <ul>
+        <li><strong>Freight &amp; tonne-miles:</strong> Volume × distance. Longer voyages tighten VLCC/LR supply and widen regional spreads.</li>
+        <li><strong>Pipelines &amp; bottlenecks:</strong> Fixed corridors; when egress binds, inland hubs decouple (e.g., Cushing prior to Seaway reversal).</li>
+        <li><strong>Storage &amp; structure:</strong> Contango pays carry for surplus barrels; backwardation draws tanks down. Key hubs: <strong>Cushing, ARA, Singapore, Fujairah</strong>.</li>
+        <li><strong>Transmix &amp; basis:</strong> Sequential pipeline batches mix at interfaces, slowing product rebalancing. Basis reflects transport cost plus local stress (e.g., Rhine water levels).</li>
+      </ul>
+
+      <h3>A4. Market Structure &amp; Benchmarks</h3>
+      <p><strong>Time spreads</strong> price prompt vs. deferred balance; <strong>quality spreads</strong> price slate value; <strong>regional differentials</strong> price inter-basin transport. <strong>Brent</strong> (Atlantic light-sweet), <strong>WTI</strong> (North America/export light-sweet), and <strong>Dubai/Oman</strong> (East-of-Suez medium-sour) form the interconnected global clearing lattice.</p>
+    </section>
+
+    <!-- PART B -->
+    <section class="card" id="partB">
+      <div class="sec-num">Part B</div>
+      <h2>Geology &amp; Resource Origins</h2>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Origins, Kerogen &amp; Alteration</h4>
+          <ul>
+            <li><strong>Kerogen Type I:</strong> Lacustrine algae → waxy, paraffinic oils.</li>
+            <li><strong>Kerogen Type II:</strong> Marine plankton → classic oil-prone source rock.</li>
+            <li><strong>Kerogen Type III:</strong> Terrestrial plants → primarily gas-prone.</li>
+            <li><strong>Catagenesis:</strong> Thermal cracking in the oil window (~60–150°C, ~2–5 km depth).</li>
+            <li><strong>Traps &amp; alteration:</strong> Structural/stratigraphic traps hold migrated oil. Shallow <em>biodegradation</em> turns light oil heavy/high-TAN; <em>water washing</em> strips soluble fractions.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>Reservoir Architecture</h4>
+          <ul>
+            <li><strong>Porosity vs. Permeability:</strong> Porosity stores volume; permeability lets fluids flow.</li>
+            <li><strong>Clastic vs. Carbonate:</strong> Sandstones show stratified bedding; carbonates have complex vugs, moldic pores, and diagenesis.</li>
+            <li><strong>Fractures:</strong> Boost deliverability in tight rock but risk early water breakthrough and rapid depletion.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Drive Mechanisms Comparison</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Drive Mechanism</th>
+              <th>Primary Energy Source</th>
+              <th>Decline Profile &amp; Recovery</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Solution-Gas Drive</strong></td>
+              <td>Expansion of dissolved gas dropping below bubble point.</td>
+              <td>High initial rates, steep decline; modest recovery without pressure support.</td>
+            </tr>
+            <tr>
+              <td><strong>Gas-Cap Drive</strong></td>
+              <td>Free overlying gas cap expanding downward.</td>
+              <td>Moderate decline, longer plateaus if gas breakthrough is managed.</td>
+            </tr>
+            <tr>
+              <td><strong>Water Drive</strong></td>
+              <td>Connected aquifer encroaching to displace oil.</td>
+              <td>High recovery, stable profiles until water cuts pass economic limits.</td>
+            </tr>
+            <tr>
+              <td><strong>Gravity Drainage</strong></td>
+              <td>Density segregation in thick, dipping, permeable rock.</td>
+              <td>Very high recovery; long offshore plateaus with low well counts.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>Conventional vs. Unconventional:</strong> Conventional fields rely on natural Darcy-scale flow with front-loaded capex and <strong>3–5%/year</strong> base decline. Unconventional shale collapses source and reservoir, relying on horizontal drilling and fracking with steep hyperbolic decline (<strong>20–40%/year</strong> if drilling halts), turning capex into an ongoing treadmill.
+      </div>
+    </section>
+
+    <!-- PART C -->
+    <section class="card" id="partC">
+      <div class="sec-num">Part C</div>
+      <h2>Crude Quality &amp; Yield Systems</h2>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Quality Axis Filter</div>
+        <div class="tabs" id="qualTabs" role="tablist">
+          <button class="tab-btn active" data-q="api" type="button">API Gravity</button>
+          <button class="tab-btn" data-q="sulfur" type="button">Sulfur</button>
+          <button class="tab-btn" data-q="tan" type="button">TAN (Acidity)</button>
+          <button class="tab-btn" data-q="metals" type="button">Metals (Ni / V)</button>
+        </div>
+        <div class="tab-panel" id="qualPanel"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>TBP Curves &amp; Yield Logic</h4>
+          <p>Atmospheric distillation yields straight-run naphtha, kerosene, and gasoil. Vacuum distillation splits bottoms into <strong>VGO</strong> (feed for FCC/hydrocracker) and <strong>resid</strong> (costly bottoms). Higher VGO-to-resid ratio lifts barrel value.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Light Ends, Naphtha &amp; NGLs</h4>
+          <p>Propane/butane drive RVP summer blending limits. Light paraffinic naphtha feeds <strong>isomerization</strong>; heavy naphthenic naphtha feeds <strong>reforming</strong> (octane + hydrogen). Petchem steam crackers pull naphtha away from gasoline pools.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Middle Distillates</h4>
+          <p>Kerosene/jet and diesel/gasoil form the margin core. Strict sulfur, cetane, cloud-point, and freeze-point rules leave narrow blending room and make distillates the primary refinery <strong>hydrogen sink</strong>.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Resid &amp; Vacuum Bottoms</h4>
+          <p>Three outlets: <strong>carbon rejection</strong> (coking), <strong>hydrogen addition</strong> (resid hydrocracking), or <strong>disposal/blending</strong> (fuel oil, asphalt, bunkers). Stricter marine sulfur caps punish high-sulfur resid.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART D -->
+    <section class="card" id="partD">
+      <div class="sec-num">Part D</div>
+      <h2>Benchmarks &amp; Price Discovery</h2>
+
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>Brent Complex</h4>
+          <ul>
+            <li><strong>Basket:</strong> BFOET (Brent, Forties, Oseberg, Ekofisk, Troll).</li>
+            <li><strong>Anchor:</strong> Dated Brent (physical 10–25 day loadings).</li>
+            <li><strong>Role:</strong> Atlantic light-sweet seaborne clearing price.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>WTI Complex</h4>
+          <ul>
+            <li><strong>Nodes:</strong> Cushing (futures), Midland (basin), MEH/Houston (export).</li>
+            <li><strong>Quality:</strong> Ultralight shale skewed to naphtha/condensate.</li>
+            <li><strong>Role:</strong> Elastic U.S. export benchmark balancing global hubs.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>Dubai / Oman Complex</h4>
+          <ul>
+            <li><strong>Quality:</strong> Medium-sour basket matching Asian refineries.</li>
+            <li><strong>Policy:</strong> Anchors Middle East NOC Official Selling Prices (OSPs).</li>
+            <li><strong>Role:</strong> East-of-Suez fulcrum for heavy/medium-sour trade.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Global Benchmark Lattice connecting WTI, Brent, and Dubai/Oman with WTI-Brent and EFS spreads">
+          <defs>
+            <marker id="biR" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto">
+              <path d="M0,0 L0,7 L8,3.5 z" fill="#1E3A5F" />
+            </marker>
+            <marker id="biL" markerWidth="9" markerHeight="9" refX="0" refY="3.5" orient="auto">
+              <path d="M8,0 L8,7 L0,3.5 z" fill="#1E3A5F" />
+            </marker>
+          </defs>
+
+          <!-- WTI Node -->
+          <rect x="20" y="50" width="180" height="92" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.8" />
+          <text x="110" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A5F">WTI</text>
+          <text x="110" y="102" text-anchor="middle" font-size="12" fill="#111827">Cushing · Midland · MEH</text>
+          <text x="110" y="122" text-anchor="middle" font-size="11" fill="#4B5563">Ultralight-Sweet / Exports</text>
+
+          <!-- Brent Node -->
+          <rect x="290" y="50" width="180" height="92" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.8" />
+          <text x="380" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#166534">BRENT</text>
+          <text x="380" y="102" text-anchor="middle" font-size="12" fill="#111827">BFOET · Dated Brent</text>
+          <text x="380" y="122" text-anchor="middle" font-size="11" fill="#4B5563">Atlantic Light-Sweet</text>
+
+          <!-- Dubai/Oman Node -->
+          <rect x="560" y="50" width="180" height="92" rx="8" fill="#FFFBEB" stroke="#92400E" stroke-width="1.8" />
+          <text x="650" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#92400E">DUBAI / OMAN</text>
+          <text x="650" y="102" text-anchor="middle" font-size="12" fill="#111827">OSPs · Swaps Curve</text>
+          <text x="650" y="122" text-anchor="middle" font-size="11" fill="#4B5563">East-of-Suez Med-Sour</text>
+
+          <!-- WTI - Brent arrow -->
+          <line x1="204" y1="96" x2="286" y2="96" stroke="#1E3A5F" stroke-width="2" marker-start="url(#biL)" marker-end="url(#biR)" />
+          <text x="245" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A5F">WTI–Brent</text>
+          <text x="245" y="114" text-anchor="middle" font-size="10.5" fill="#4B5563">U.S. export arb</text>
+
+          <!-- Brent - Dubai EFS arrow -->
+          <line x1="474" y1="96" x2="556" y2="96" stroke="#1E3A5F" stroke-width="2" marker-start="url(#biL)" marker-end="url(#biR)" />
+          <text x="515" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A5F">EFS</text>
+          <text x="515" y="114" text-anchor="middle" font-size="10.5" fill="#4B5563">East–West arb</text>
+
+          <!-- Long-haul WTI - Dubai arc -->
+          <path d="M 110 142 L 110 176 L 650 176 L 650 142" fill="none" stroke="#9CA3AF" stroke-width="1.6" stroke-dasharray="6 4" marker-start="url(#biL)" marker-end="url(#biR)" />
+          <rect x="275" y="164" width="210" height="24" rx="4" fill="#FFFFFF" stroke="#D1D5DB" />
+          <text x="380" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#4B5563">WTI–Dubai (VLCC to Asia)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- PART E -->
+    <section class="card" id="partE">
+      <div class="sec-num">Part E</div>
+      <h2>Refining Systems</h2>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 780 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simplified refinery flow diagram from crude to atmospheric tower, vacuum tower, and downstream upgrading units">
+          <defs>
+            <marker id="rArr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+              <path d="M0,0 L0,7 L8,3.5 z" fill="#1E3A5F" />
+            </marker>
+          </defs>
+
+          <!-- Crude Feed -->
+          <rect x="14" y="102" width="110" height="60" rx="6" fill="#111827" />
+          <text x="69" y="129" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Crude Oil</text>
+          <text x="69" y="147" text-anchor="middle" font-size="10.5" fill="#D1D5DB">Desalted Feed</text>
+
+          <line x1="124" y1="132" x2="158" y2="132" stroke="#1E3A5F" stroke-width="2" marker-end="url(#rArr)" />
+
+          <!-- Atmospheric Tower -->
+          <rect x="164" y="42" width="146" height="178" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.8" />
+          <text x="237" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A5F">Atmospheric</text>
+          <text x="237" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A5F">Tower (CDU)</text>
+          <text x="237" y="114" text-anchor="middle" font-size="11" fill="#111827">Light Ends / LPG</text>
+          <text x="237" y="136" text-anchor="middle" font-size="11" fill="#111827">Naphtha</text>
+          <text x="237" y="158" text-anchor="middle" font-size="11" fill="#111827">Kero / Gasoil</text>
+          <text x="237" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">Atm Resid</text>
+
+          <!-- Naphtha -> Reformer/Isom -->
+          <path d="M 310 66 L 520 66 L 520 46 L 548 46" fill="none" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#rArr)" />
+          <rect x="554" y="18" width="210" height="54" rx="6" fill="#F0FDF4" stroke="#166534" stroke-width="1.5" />
+          <text x="659" y="41" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">Reformer / Isomerization</text>
+          <text x="659" y="59" text-anchor="middle" font-size="10.5" fill="#4B5563">Octane + H₂ Co-product</text>
+
+          <!-- Atm Resid -> Vacuum Tower -->
+          <line x1="310" y1="192" x2="348" y2="192" stroke="#1E3A5F" stroke-width="2" marker-end="url(#rArr)" />
+          <rect x="354" y="114" width="136" height="124" rx="8" fill="#FFFBEB" stroke="#92400E" stroke-width="1.8" />
+          <text x="422" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">Vacuum</text>
+          <text x="422" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">Tower (VDU)</text>
+          <text x="422" y="186" text-anchor="middle" font-size="11" fill="#111827">VGO</text>
+          <text x="422" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">Vacuum Resid</text>
+
+          <!-- VGO -> FCC -->
+          <path d="M 490 138 L 520 138 L 520 108 L 548 108" fill="none" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#rArr)" />
+          <rect x="554" y="82" width="210" height="50" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5" />
+          <text x="659" y="104" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A5F">FCC (Carbon Rejection)</text>
+          <text x="659" y="121" text-anchor="middle" font-size="10.5" fill="#4B5563">Gasoline + Propylene / LPG</text>
+
+          <!-- VGO -> Hydrocracker -->
+          <path d="M 490 162 L 548 162" fill="none" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#rArr)" />
+          <rect x="554" y="140" width="210" height="50" rx="6" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5" />
+          <text x="659" y="162" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A5F">Hydrocracker (H₂ Addition)</text>
+          <text x="659" y="179" text-anchor="middle" font-size="10.5" fill="#4B5563">Jet / ULSD Distillate Bias</text>
+
+          <!-- Vac Resid -> Delayed Coker -->
+          <path d="M 490 218 L 548 218" fill="none" stroke="#1E3A5F" stroke-width="1.8" marker-end="url(#rArr)" />
+          <rect x="554" y="198" width="210" height="50" rx="6" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5" />
+          <text x="659" y="220" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">Delayed Coker</text>
+          <text x="659" y="237" text-anchor="middle" font-size="10.5" fill="#4B5563">Coker GO + Naphtha + Coke</text>
+        </svg>
+      </div>
+
+      <p><strong>Distillation &amp; Reforming:</strong> Atmospheric and vacuum distillation organize molecules by boiling point and set downstream cut points. Reformers convert heavy naphthenic naphtha into high-octane reformate and supply internal hydrogen to hydrotreaters and hydrocrackers.</p>
+
+      <h3>FCC vs. Hydrocracking</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>FCC (Fluid Catalytic Cracker)</th>
+              <th>Hydrocracker</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Chemistry</strong></td>
+              <td>Carbon rejection (burns coke off catalyst)</td>
+              <td>Hydrogen addition (saturates aromatics, minimal coke)</td>
+            </tr>
+            <tr>
+              <td><strong>Product Bias</strong></td>
+              <td>Gasoline, LPG, propylene, light cycle oil</td>
+              <td>Jet, ULSD diesel, clean naphtha</td>
+            </tr>
+            <tr>
+              <td><strong>Preferred Feed</strong></td>
+              <td>Aromatic-rich VGO; low metals</td>
+              <td>Paraffinic VGO; high hydrogen supply</td>
+            </tr>
+            <tr>
+              <td><strong>Flexibility &amp; Cost</strong></td>
+              <td>High swing flexibility; lower capex</td>
+              <td>High liquid yield; heavy capex &amp; H₂ burn</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>Coking &amp; Deep Conversion:</strong> <em>Delayed coking</em> thermally cracks vacuum resid into liquids plus solid petroleum coke (lowest hydrogen cost, high coke-market exposure). <em>Fluid coking / Flexicoking</em> gasify coke internally into fuel gas or hydrogen-rich streams. <em>Visbreaking</em> applies mild thermal cracking to lower resid viscosity and cutter-stock demand without full coking.</p>
+    </section>
+
+    <!-- INTERACTIVE QUICK LOOKUP -->
+    <section class="card" id="lookup">
+      <div class="sec-num">Interactive Desk Tool</div>
+      <h2>Quick Lookup: Crude Quality → Refining Impact</h2>
+      <div class="tool-box">
+        <div class="tabs" id="lookupTabs" role="tablist">
+          <button class="tab-btn active" data-cr="sweet" type="button">High-API Sweet</button>
+          <button class="tab-btn" data-cr="medsour" type="button">Medium-Sour</button>
+          <button class="tab-btn" data-cr="hightan" type="button">High-TAN</button>
+          <button class="tab-btn" data-cr="heavy" type="button">High-Metals Heavy</button>
+        </div>
+        <div class="tab-panel" id="lookupPanel"></div>
+      </div>
+    </section>
+
+    <!-- MASTERY CHECK -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // 1. Font-size toggle (module_petroleo1_font_size)
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_petroleo1_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_petroleo1_font_size') || '18');
+
+      // 2. Responsive sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // 3. Progress checkboxes (module_petroleo1_chk_pp1 .. pp7)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_petroleo1_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_petroleo1_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // 4. Part C Quality Axis Filter
+      var qualData = {
+        api: {
+          title: 'API Gravity (Density Proxy)',
+          signal: 'High API = lighter, more naphtha/distillate potential, less resid. Low API = heavier, aromatic/asphaltene rich.',
+          cost: 'Sets broad hardware class but hides sulfur, metals, and TAN penalties.',
+          market: 'Light crudes swing with gasoline/naphtha; heavy crudes swing with coker and distillate margins.'
+        },
+        sulfur: {
+          title: 'Sulfur Content (Hydrotreating Load)',
+          signal: 'Concentrates in heavier heterocyclic rings; drives nonlinear H₂ consumption and catalyst wear.',
+          cost: 'Desulfurizing FCC gasoline strips olefins and lowers octane; diesel hydrotreating pressures cetane.',
+          market: 'Sweet premiums widen when H₂ prices rise or product sulfur specs tighten.'
+        },
+        tan: {
+          title: 'TAN — Total Acid Number (Corrosion)',
+          signal: 'Measures naphthenic acids that corrode carbon steel at distillation temperatures.',
+          cost: 'Requires specialized corrosion-resistant alloys, inhibitors, or reduced throughput.',
+          market: 'Persistent structural discounts because metallurgy upgrades move slowly across cycles.'
+        },
+        metals: {
+          title: 'Metals — Nickel & Vanadium (Catalyst Poison)',
+          signal: 'Concentrates in vacuum gasoil and resid asphaltene clusters.',
+          cost: 'Poisons FCC and hydroprocessing catalysts, driving excess coke, dry gas, and faster replacement.',
+          market: 'Simple/FCC plants avoid high metals; deep-conversion cokers capture the discount.'
+        }
+      };
+      var qualPanel = document.getElementById('qualPanel');
+      var qualBtns = document.querySelectorAll('#qualTabs .tab-btn');
+      function showQual(key) {
+        var d = qualData[key] || qualData.api;
+        if (qualPanel) {
+          qualPanel.innerHTML =
+            '<strong>' + d.title + '</strong>' +
+            '<div class="kv-grid">' +
+              '<div class="kv-item"><div class="kv-label">Operational Signal</div><div class="kv-val">' + d.signal + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Refinery Penalty</div><div class="kv-val">' + d.cost + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Differential Behavior</div><div class="kv-val">' + d.market + '</div></div>' +
+            '</div>';
+        }
+        qualBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-q') === key);
+        });
+      }
+      qualBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showQual(btn.getAttribute('data-q'));
+        });
+      });
+      showQual('api');
+
+      // 5. Interactive Quick Lookup: Crude Quality -> Refining Impact
+      var lookupData = {
+        sweet: {
+          title: 'High-API Sweet (e.g., WTI Midland, Light North Sea)',
+          yield: 'Abundant light ends & naphtha; low resid burden; minimal sulfur.',
+          bottleneck: 'Reformer/isomerization limits, summer RVP caps, and distillate-hydrocracker underfill.',
+          hardware: 'Simple hydroskimming, naphtha-integrated petchem plants, or FCC gasoline systems.'
+        },
+        medsour: {
+          title: 'Medium-Sour (e.g., Dubai/Oman, Arab Medium)',
+          yield: 'Balanced middle-distillate and VGO cuts with moderate resid and elevated sulfur.',
+          bottleneck: 'Hydrotreating severity, sulfur-recovery units, and hydrogen plant capacity.',
+          hardware: 'Complex hydrocracking refineries with strong H₂ infrastructure (Asia, Middle East).'
+        },
+        hightan: {
+          title: 'High-TAN Crudes (Naphthenic Acid-Rich)',
+          yield: 'Variable API/yield; primary constraint is high-temperature metallurgy corrosion.',
+          bottleneck: 'Carbon-steel furnace tubes, transfer lines, and distillation tower internals.',
+          hardware: 'Upgraded alloy-clad refineries equipped with corrosion monitoring and blending pools.'
+        },
+        heavy: {
+          title: 'High-Metals Heavy (e.g., Heavy Sour / Oil Sands Blends)',
+          yield: 'High vacuum resid, Conradson carbon, asphaltenes, and Ni/V loading.',
+          bottleneck: 'FCC catalyst poisoning, coke-drum throughput, and high-sulfur resid/coke disposal.',
+          hardware: 'Deep-conversion refineries with delayed cokers, solvent deasphalting, and robust hydrotreating (U.S. Gulf Coast).'
+        }
+      };
+      var lookupPanel = document.getElementById('lookupPanel');
+      var lookupBtns = document.querySelectorAll('#lookupTabs .tab-btn');
+      function showLookup(key) {
+        var d = lookupData[key] || lookupData.sweet;
+        if (lookupPanel) {
+          lookupPanel.innerHTML =
+            '<strong>' + d.title + '</strong>' +
+            '<div class="kv-grid">' +
+              '<div class="kv-item"><div class="kv-label">Typical Yield Profile</div><div class="kv-val">' + d.yield + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Primary Bottleneck</div><div class="kv-val">' + d.bottleneck + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Best-Fit Hardware</div><div class="kv-val">' + d.hardware + '</div></div>' +
+            '</div>';
+        }
+        lookupBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-cr') === key);
+        });
+      }
+      lookupBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showLookup(btn.getAttribute('data-cr'));
+        });
+      });
+      showLookup('sweet');
+
+      // 6. Mastery Check (4 questions: LP/VIU, EFS, FCC vs Hydrocracker, Conv vs Unconv)
+      var questions = [
+        {
+          q: '1. In refinery LP economics, how is a crude’s Value-in-Use (VIU) calculated?',
+          opts: [
+            'Yield pattern × product cracks, minus hydrotreating, hydrogen, catalyst, and resid-disposal costs.',
+            'Solely by headline API gravity minus transport distance.',
+            'By matching the monthly average Dubai swap price with no quality adjustment.'
+          ],
+          ans: 0,
+          exp: 'Two grades with the same API can carry very different VIUs depending on sulfur distribution, metals, and hardware fit.'
+        },
+        {
+          q: '2. What happens to East–West arbitrage when the Brent–Dubai EFS narrows sharply (assuming steady freight)?',
+          opts: [
+            'Atlantic Basin light-sweet barrels become more competitive in Asia, pulling cargoes eastward.',
+            'Atlantic Basin barrels become isolated in Europe with zero eastward flow.',
+            'Dubai/Oman switches into a light-sweet gasoline benchmark.'
+          ],
+          ans: 0,
+          exp: 'A narrower EFS lowers the delivered premium of Brent-linked barrels versus Middle Eastern medium-sour supply.'
+        },
+        {
+          q: '3. Which pairing correctly contrasts FCC and Hydrocracking units?',
+          opts: [
+            'FCC uses hydrogen addition for diesel; Hydrocracker uses carbon rejection for gasoline.',
+            'FCC uses carbon rejection (gasoline/LPG bias); Hydrocracker uses hydrogen addition (jet/diesel bias).',
+            'Both reject carbon as solid petroleum coke in delayed coke drums.'
+          ],
+          ans: 1,
+          exp: 'FCC burns coke off catalyst to swing toward gasoline/propylene; hydrocrackers burn hydrogen for high-yield distillates.'
+        },
+        {
+          q: '4. How do base annual decline rates differ between conventional water-drive fields and unconventional shale if drilling halts?',
+          opts: [
+            'Conventional declines ~20–40%/yr; unconventional declines ~3–5%/yr.',
+            'Both decline identically at ~10%/yr.',
+            'Conventional declines ~3–5%/yr; unconventional declines ~20–40%/yr.'
+          ],
+          ans: 2,
+          exp: 'Shale relies on steep hyperbolic fracture-driven flow, turning capex into an ongoing drilling treadmill.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

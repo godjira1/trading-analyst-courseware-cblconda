@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petroleum Primer Part 2: Supply, Products, Logistics &amp; Market Structure</title>
+  <style>
+    /* Design tokens and warm-paper blueprint grid */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.62;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 60px top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Collapsible left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main reading column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 960px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.42rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    h3 { font-size: 1.08rem; margin: 20px 0 8px; color: var(--accent); }
+    p { margin: 0 0 14px; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 28px;
+      margin-bottom: 26px;
+    }
+    .sec-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px 17px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 0.98rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.9rem; }
+    .mini-card ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 13px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+      font-size: 0.93rem;
+    }
+    .callout strong { color: var(--accent); }
+
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 600px; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; color: var(--ink); }
+
+    .svg-wrap {
+      margin: 18px 0;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 620px; }
+
+    /* Interactive Tools */
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 18px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 0.98rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 15px 18px;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .kv-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .kv-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .kv-val { font-size: 0.89rem; color: var(--ink); }
+
+    /* Interactive 3-2-1 Crack & Time Structure Controls */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .control-group {
+      flex: 1 1 240px;
+    }
+    .control-group-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .metric-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .metric-box .m-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+    .metric-box .m-val { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+    .metric-box .m-sub { font-size: 0.82rem; color: var(--ink); margin-top: 3px; }
+
+    /* Mastery Check Quiz */
+    .q-block { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.88rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 16px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Primer to Petroleo — Part 2</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 6</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="pp2_1" /><a href="#partF">Part F — Supply Systems</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp2_2" /><a href="#partG">Part G — Products &amp; Cracks</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp2_3" /><a href="#partH">Part H — Logistics &amp; Arbitrage</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp2_4" /><a href="#partI">Part I — Market Structure</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp2_5" /><a href="#crackTool">3-2-1 Crack &amp; Structure Tool</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="pp2_6" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Petroleum Primer — Part 2</div>
+      <h1>Supply, Products, Logistics &amp; Market Structure</h1>
+      <p>Desk reference covering Parts F through I of the Petroleum Primer: global supply systems, refined product specifications, tanker and pipeline arbitrage, time spreads, quality differentials, crack spreads, and regional clearing balances.</p>
+    </div>
+
+    <!-- PART F -->
+    <section class="card" id="partF">
+      <div class="sec-num">Part F</div>
+      <h2>Supply Systems &amp; Production Geography</h2>
+      <p>Global crude supply sits across four distinct operating models. Each responds differently to price signals, capex cycles, and downstream refinery capacity.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>OPEC+ Capacity &amp; Policy</h4>
+          <ul>
+            <li><strong>Spare capacity:</strong> Sustainable max output minus actual output; concentrated in core Middle East producers.</li>
+            <li><strong>Deliverability:</strong> Only rapidly mobilizable barrels anchor near-term expectations; paper capacity adds risk premia.</li>
+            <li><strong>Policy tools:</strong> Quotas, voluntary cuts, and cohesion across divergent fiscal breakevens.</li>
+            <li><strong>Quality skew:</strong> Heavy/medium-sour spare capacity requires complex refineries to absorb it.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>U.S. Shale &amp; Short-Cycle Supply</h4>
+          <ul>
+            <li><strong>Manufacturing model:</strong> Horizontal drilling and fracking with steep initial decline; requires continuous capex.</li>
+            <li><strong>Asymmetric response:</strong> Cuts happen fast; restarts lag due to rig, crew, and service-cost frictions.</li>
+            <li><strong>Capital discipline:</strong> Investor focus on free cash flow elongates response time to price spikes.</li>
+            <li><strong>Infrastructure:</strong> Pipeline egress and export terminals dictate whether WTI-linked shale clears globally.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>Canadian Oil Sands &amp; Heavy Systems</h4>
+          <ul>
+            <li><strong>Bitumen:</strong> Viscous, high-sulfur, high-metals feedstock extracted via surface mining or in-situ SAGD.</li>
+            <li><strong>Market grades:</strong> Upgraded synthetic crude (SCO) vs. diluted bitumen (dilbit) blended with condensate.</li>
+            <li><strong>Fixed-cost inertia:</strong> Shut-ins are punitive; output runs steadily through downturns unless below cash cost.</li>
+            <li><strong>Bottlenecks:</strong> Pipeline egress and U.S. Midwest/Gulf Coast coker availability set heavy discounts.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>Deepwater &amp; Offshore Megaprojects</h4>
+          <ul>
+            <li><strong>Long lead times:</strong> Multi-year appraisal, fabrication, and subsea installation before first oil.</li>
+            <li><strong>Timing mismatch:</strong> Sanctioned at cycle peaks; arrives years later into weaker demand.</li>
+            <li><strong>Key basins:</strong> U.S. Gulf of Mexico, Brazil pre-salt, West Africa, Southeast Asia.</li>
+            <li><strong>Disruption risk:</strong> High steady uptime, but subsea/weather outages remove large volumes abruptly.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Supply System Comparison</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Supply Type</th>
+              <th>Capital Cycle</th>
+              <th>Decline Profile</th>
+              <th>Price Elasticity</th>
+              <th>Typical Crude Quality</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>OPEC+ Core</strong></td>
+              <td>Long-term state reinvestment; discretionary spare capacity</td>
+              <td>Low base decline; long plateau reservoirs</td>
+              <td>Policy-managed (discretionary, non-linear)</td>
+              <td>Mostly medium to heavy sour</td>
+            </tr>
+            <tr>
+              <td><strong>U.S. Shale</strong></td>
+              <td>Short-cycle (months); continuous drilling required</td>
+              <td>Steep hyperbolic decline in first few years</td>
+              <td>High (asymmetric; faster down than up)</td>
+              <td>Light to ultra-light sweet (high naphtha/condensate)</td>
+            </tr>
+            <tr>
+              <td><strong>Canadian Oil Sands</strong></td>
+              <td>Front-loaded, very long-duration fixed capital</td>
+              <td>Near-flat mining / slow thermal decline</td>
+              <td>Very low (runs continuously through downturns)</td>
+              <td>Heavy sour bitumen (dilbit) or upgraded SCO</td>
+            </tr>
+            <tr>
+              <td><strong>Deepwater Offshore</strong></td>
+              <td>Multi-year lead times; front-loaded sunk capex</td>
+              <td>Long plateau followed by steep late-life drop</td>
+              <td>Low short-term; cyclical sanctioning lag</td>
+              <td>Mostly medium to light, relatively low sulfur</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PART G -->
+    <section class="card" id="partG">
+      <div class="sec-num">Part G</div>
+      <h2>Products &amp; Crack Systems</h2>
+      <p>Refined products clear under distinct molecular rules, blending limits, and demand drivers. Select a product below to inspect its desk constraints.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Product Slate Switcher</div>
+        <div class="tabs" id="prodTabs" role="tablist">
+          <button class="tab-btn active" data-p="gasoline" type="button">Gasoline</button>
+          <button class="tab-btn" data-p="jet" type="button">Jet / Kerosene</button>
+          <button class="tab-btn" data-p="diesel" type="button">Diesel / Gasoil</button>
+          <button class="tab-btn" data-p="fueloil" type="button">Fuel Oil &amp; Resid</button>
+        </div>
+        <div class="tab-panel" id="prodPanel"></div>
+      </div>
+
+      <div class="callout">
+        <strong>Jet-to-Diesel Asymmetry:</strong> Refiners can downgrade excess kerosene into the diesel pool easily when aviation demand drops, pressuring diesel cracks. Upgrading gasoil or gasoline streams into jet is not feasible under strict aviation safety specs.
+      </div>
+    </section>
+
+    <!-- PART H -->
+    <section class="card" id="partH">
+      <div class="sec-num">Part H</div>
+      <h2>Logistics, Arbitrage &amp; Global Flows</h2>
+      <p>Tankers set the variable price of distance; pipelines and tankage set fixed regional geometry. Arbitrage corridors stay open only when delivered price spreads cover freight, tariffs, losses, and quality adjustments.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Tankers &amp; Freight</h4>
+          <ul>
+            <li><strong>Vessel classes:</strong> VLCC (long-haul crude), Suezmax/Aframax (regional crude), LR2/MR (refined products).</li>
+            <li><strong>Tonne-mile demand:</strong> Volume × voyage distance. Rerouting tightens vessel supply even with flat output.</li>
+            <li><strong>Structure link:</strong> Backwardation pulls spot tonnage; deep contango can lock tankers into floating storage.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>Pipelines &amp; Storage</h4>
+          <ul>
+            <li><strong>Take-or-pay rigidity:</strong> Committed shippers keep flowing even when spot differentials weaken.</li>
+            <li><strong>Bottlenecks:</strong> Saturated egress traps inland crude at steep local discounts unrelated to global balances.</li>
+            <li><strong>Storage hubs:</strong> Finite, segregated tankage turns contango into physical carry up to tank capacity limits.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Global Arbitrage Corridors</h3>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Global Arbitrage Corridors linking Atlantic Basin, Mediterranean, Middle East, and Asia with freight sensitivity">
+          <defs>
+            <marker id="arbR" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto">
+              <path d="M0,0 L0,7 L8,3.5 z" fill="#1E3A5F" />
+            </marker>
+            <marker id="arbL" markerWidth="9" markerHeight="9" refX="0" refY="3.5" orient="auto">
+              <path d="M8,0 L8,7 L0,3.5 z" fill="#1E3A5F" />
+            </marker>
+            <marker id="arbRed" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto">
+              <path d="M0,0 L0,7 L8,3.5 z" fill="#991B1B" />
+            </marker>
+            <marker id="arbRedL" markerWidth="9" markerHeight="9" refX="0" refY="3.5" orient="auto">
+              <path d="M8,0 L8,7 L0,3.5 z" fill="#991B1B" />
+            </marker>
+          </defs>
+
+          <!-- Atlantic Basin -->
+          <rect x="16" y="48" width="160" height="96" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.8" />
+          <text x="96" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A5F">Atlantic Basin</text>
+          <text x="96" y="99" text-anchor="middle" font-size="11.5" fill="#111827">US · Brazil · WAF · NWE</text>
+          <text x="96" y="120" text-anchor="middle" font-size="10.5" fill="#4B5563">Flexible adjustment zone</text>
+
+          <!-- Mediterranean -->
+          <rect x="220" y="48" width="154" height="96" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.8" />
+          <text x="297" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">Mediterranean</text>
+          <text x="297" y="99" text-anchor="middle" font-size="11.5" fill="#111827">Black Sea · N. Africa</text>
+          <text x="297" y="120" text-anchor="middle" font-size="10.5" fill="#4B5563">Transitional hub</text>
+
+          <!-- Middle East -->
+          <rect x="418" y="48" width="160" height="96" rx="8" fill="#FFFBEB" stroke="#92400E" stroke-width="1.8" />
+          <text x="498" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">Middle East</text>
+          <text x="498" y="99" text-anchor="middle" font-size="11.5" fill="#111827">Gulf · OPEC+ Core</text>
+          <text x="498" y="120" text-anchor="middle" font-size="10.5" fill="#4B5563">OSP / Term supply base</text>
+
+          <!-- Asia -->
+          <rect x="624" y="48" width="160" height="96" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.8" />
+          <text x="704" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#991B1B">Asia</text>
+          <text x="704" y="99" text-anchor="middle" font-size="11.5" fill="#111827">China · India · NE Asia</text>
+          <text x="704" y="120" text-anchor="middle" font-size="10.5" fill="#4B5563">Structural deficit sink</text>
+
+          <!-- Atlantic <-> Med -->
+          <line x1="179" y1="96" x2="217" y2="96" stroke="#1E3A5F" stroke-width="2" marker-start="url(#arbL)" marker-end="url(#arbR)" />
+          <text x="198" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E3A5F">Afra/Suez</text>
+
+          <!-- Med <-> Middle East -->
+          <line x1="377" y1="96" x2="415" y2="96" stroke="#1E3A5F" stroke-width="2" marker-start="url(#arbL)" marker-end="url(#arbR)" />
+          <text x="396" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E3A5F">Suez/SUMED</text>
+
+          <!-- Middle East <-> Asia -->
+          <line x1="581" y1="96" x2="621" y2="96" stroke="#1E3A5F" stroke-width="2" marker-start="url(#arbL)" marker-end="url(#arbR)" />
+          <text x="601" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E3A5F">VLCC</text>
+          <text x="601" y="114" text-anchor="middle" font-size="9.5" fill="#4B5563">Stable term</text>
+
+          <!-- Atlantic -> Asia Long-Haul Gatekeeper Arc -->
+          <path d="M 96 144 L 96 196 L 704 196 L 704 148" fill="none" stroke="#991B1B" stroke-width="2.2" stroke-dasharray="6 4" marker-start="url(#arbRedL)" marker-end="url(#arbRed)" />
+          <rect x="200" y="180" width="400" height="34" rx="6" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.5" />
+          <text x="400" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">On / Off Arbitrage Gatekeeper (Atlantic ↔ Asia VLCC)</text>
+          <text x="400" y="210" text-anchor="middle" font-size="10" fill="#4B5563">Highest tonne-mile sensitivity · Spread must clear freight + quality + financing</text>
+
+          <!-- Legend note -->
+          <text x="400" y="236" text-anchor="middle" font-size="11" fill="#4B5563">High freight isolates basins and widens diffs · Low freight flattens inter-basin spreads</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- PART I -->
+    <section class="card" id="partI">
+      <div class="sec-num">Part I</div>
+      <h2>Market Structure &amp; Refining Economics</h2>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Time Spreads &amp; Structure</h4>
+          <p><strong>Backwardation</strong> (prompt &gt; deferred) penalizes storage and pulls immediate supply. <strong>Contango</strong> (deferred &gt; prompt) pays carry into tankage up to financing, lease, and loss costs. Measured relative to spare capacity, not headline stocks alone.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Quality Differentials</h4>
+          <p>Price API, sulfur, TAN, and metals relative to the marginal clearing refinery. Discounts widen when complex coking/hydrocracking capacity is tight or sulfur rules tighten; they compress when conversion units sit idle.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Crack Spreads</h4>
+          <p>Product value minus crude input cost (e.g., <strong>3-2-1 crack</strong>: 3 crude → 2 gasoline + 1 distillate). Driven primarily by product demand, specs, and refinery outages; cracks can widen even when flat crude drops.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Regional Balances &amp; Trade Flows</h4>
+          <p><strong>Atlantic</strong> adjusts flexibly; <strong>Asia</strong> is structurally deficit and sets marginal prices; <strong>Europe</strong> runs two-way flows (exporting gasoline, importing diesel). Shipping lags keep regional balances oscillating.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 3-2-1 CRACK & TIME STRUCTURE TOOL -->
+    <section class="card" id="crackTool">
+      <div class="sec-num">Interactive Desk Readout</div>
+      <h2>3-2-1 Crack Spread &amp; Time Structure Response</h2>
+      <div class="tool-box">
+        <div class="control-row">
+          <div class="control-group">
+            <div class="control-group-label">Time Structure</div>
+            <div class="tabs" id="timeTabs" style="margin-bottom:0;">
+              <button class="tab-btn active" data-time="backwardation" type="button">Backwardation</button>
+              <button class="tab-btn" data-time="contango" type="button">Contango</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-group-label">Product Cracks (3-2-1)</div>
+            <div class="tabs" id="crackTabs" style="margin-bottom:0;">
+              <button class="tab-btn active" data-crack="tight" type="button">Tight Diesel / Gasoline</button>
+              <button class="tab-btn" data-crack="loose" type="button">Loose Diesel / Gasoline</button>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" id="crackPanel"></div>
+      </div>
+    </section>
+
+    <!-- MASTERY CHECK -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // 1. Persistent A / A+ / A++ font-size toggle
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_petroleo2_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_petroleo2_font_size') || '18');
+
+      // 2. Responsive sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // 3. Sidebar progress checkboxes (module_petroleo2_chk_pp2_1 .. pp2_6)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_petroleo2_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_petroleo2_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // 4. Part G Interactive Product Slate Switcher
+      var prodData = {
+        gasoline: {
+          title: 'Gasoline (C4–C12 Constructed Blend)',
+          specs: 'RON/MON octane, seasonal RVP limits, sulfur, aromatics, olefins, and oxygenates.',
+          blending: 'High blending complexity across reformate, FCC gasoline, alkylate, isomerate, and naphtha; low inter-season carry.',
+          unit: 'FCC, catalytic reformer, alkylation, and isomerization units.',
+          constraint: 'Driving-season demand peaks, summer RVP caps, and regional boutique-fuel fragmentation.'
+        },
+        jet: {
+          title: 'Jet / Kerosene (Mid-Distillate Cut)',
+          specs: 'Flash point, freezing point, smoke point, thermal stability, aromatics, and sulfur.',
+          blending: 'Very low latitude; safety specs exclude most cracked streams. Clean dedicated tankage/hydrants required.',
+          unit: 'Straight-run atmospheric kerosene cut points and mild hydrotreating.',
+          constraint: 'Aviation traffic cycles and one-way downgrade into diesel when air travel weakens.'
+        },
+        diesel: {
+          title: 'Diesel / Gasoil (C10–C20 Core)',
+          specs: 'Ultra-low sulfur (ULSD), cetane number, density, cold-flow/cloud point, and distillation profile.',
+          blending: 'Moderate; harmonized global specs allow year-round storage and long-haul inter-basin arbitrage.',
+          unit: 'Hydrocracker (distillate bias), straight-run gasoil hydrotreater, and coker gasoil upgrading.',
+          constraint: 'Industrial, freight, and agricultural cycles; tight sulfur compliance splits compliant vs. off-spec pools.'
+        },
+        fueloil: {
+          title: 'Fuel Oil & Resid (Bottom of the Barrel)',
+          specs: 'High boiling point, density, sulfur, metals (Ni/V), and asphaltene stability.',
+          blending: 'Limited outlets; marine sulfur rules bifurcate low-sulfur (premium) vs. high-sulfur (scrubber/power) pools.',
+          unit: 'Vacuum tower bottoms, delayed coker, visbreaker, solvent deasphalting, or residue hydrocracker.',
+          constraint: 'Not a target product; acts as a pressure valve tied to upgrading capacity and bunker sulfur regulations.'
+        }
+      };
+      var prodPanel = document.getElementById('prodPanel');
+      var prodBtns = document.querySelectorAll('#prodTabs .tab-btn');
+      function showProd(key) {
+        var d = prodData[key] || prodData.gasoline;
+        if (prodPanel) {
+          prodPanel.innerHTML =
+            '<strong>' + d.title + '</strong>' +
+            '<div class="kv-grid">' +
+              '<div class="kv-item"><div class="kv-label">Key Specifications</div><div class="kv-val">' + d.specs + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Blending Flexibility</div><div class="kv-val">' + d.blending + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Refinery Unit Driver</div><div class="kv-val">' + d.unit + '</div></div>' +
+              '<div class="kv-item"><div class="kv-label">Demand / Pricing Constraint</div><div class="kv-val">' + d.constraint + '</div></div>' +
+            '</div>';
+        }
+        prodBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-p') === key);
+        });
+      }
+      prodBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showProd(btn.getAttribute('data-p'));
+        });
+      });
+      showProd('gasoline');
+
+      // 5. Interactive 3-2-1 Crack Spread & Time Structure Readout
+      var state = { time: 'backwardation', crack: 'tight' };
+      var crackPanel = document.getElementById('crackPanel');
+      var timeBtns = document.querySelectorAll('#timeTabs .tab-btn');
+      var crackBtns = document.querySelectorAll('#crackTabs .tab-btn');
+
+      var crackMatrix = {
+        backwardation_tight: {
+          crackLabel: '$32–$38/bbl (Strong)',
+          headline: 'Peak Tightness — Maximum Throughput',
+          storage: 'Draws Down Fast',
+          storageSub: 'Prompt premium penalizes holding stocks.',
+          freight: 'Spot Tonnage Tight',
+          freightSub: 'Urgent prompt pulls lift VLCC and product tanker rates.',
+          runs: 'Run Max Utilization',
+          runsSub: 'Strong cracks justify paying prompt crude premiums and running hard.'
+        },
+        backwardation_loose: {
+          crackLabel: '$10–$14/bbl (Weak)',
+          headline: 'Squeezed Refiners — Prompt Crude Tight, Products Weak',
+          storage: 'Low / Drawn',
+          storageSub: 'Carry stays negative; refiners avoid holding excess crude.',
+          freight: 'Mixed / Selective',
+          freightSub: 'Crude pulls stay prompt while product export margins thin.',
+          runs: 'Economic Run Cuts',
+          runsSub: 'Weak cracks plus expensive prompt barrels force marginal units down.'
+        },
+        contango_tight: {
+          crackLabel: '$28–$34/bbl (Strong)',
+          headline: 'Wide Refining Margins — Cheap Crude, Strong Products',
+          storage: 'Builds if Carry Pays',
+          storageSub: 'Forward premium covers financing/lease; tanks fill at hubs.',
+          freight: 'Soft or Floating Storage',
+          freightSub: 'Spot transport eases unless deep contango locks vessels as storage.',
+          runs: 'High Runs on Cheap Feed',
+          runsSub: 'Cheap prompt crude amplifies realized complex refinery margins.'
+        },
+        contango_loose: {
+          crackLabel: '$6–$10/bbl (Compressed)',
+          headline: 'Full Surplus — Tanks Filling & Weak Product Pull',
+          storage: 'Heavy Stockbuild',
+          storageSub: 'Contango incentivizes storage until tank capacity limits hit.',
+          freight: 'Weak Spot / Tanker Storage',
+          freightSub: 'Oversupply pushes rates down; floating storage acts as last resort.',
+          runs: 'Deep Run Cuts',
+          runsSub: 'Compressed cracks and bloated product stocks force utilization lower.'
+        }
+      };
+
+      function updateCrackTool() {
+        var key = state.time + '_' + state.crack;
+        var d = crackMatrix[key];
+        if (crackPanel && d) {
+          crackPanel.innerHTML =
+            '<strong>' + d.headline + '</strong>' +
+            '<div class="metric-strip">' +
+              '<div class="metric-box"><div class="m-label">3-2-1 Crack Est.</div><div class="m-val">' + d.crackLabel + '</div><div class="m-sub">3 crude → 2 gas + 1 diesel</div></div>' +
+              '<div class="metric-box"><div class="m-label">Storage Response</div><div class="m-val">' + d.storage + '</div><div class="m-sub">' + d.storageSub + '</div></div>' +
+              '<div class="metric-box"><div class="m-label">Freight Response</div><div class="m-val">' + d.freight + '</div><div class="m-sub">' + d.freightSub + '</div></div>' +
+              '<div class="metric-box"><div class="m-label">Refinery Runs</div><div class="m-val">' + d.runs + '</div><div class="m-sub">' + d.runsSub + '</div></div>' +
+            '</div>';
+        }
+        timeBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-time') === state.time); });
+        crackBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-crack') === state.crack); });
+      }
+      timeBtns.forEach(function (b) {
+        b.addEventListener('click', function () { state.time = b.getAttribute('data-time'); updateCrackTool(); });
+      });
+      crackBtns.forEach(function (b) {
+        b.addEventListener('click', function () { state.crack = b.getAttribute('data-crack'); updateCrackTool(); });
+      });
+      updateCrackTool();
+
+      // 6. Mastery Check (4 questions)
+      var questions = [
+        {
+          q: '1. How does OPEC+ spare capacity differ operationally from U.S. shale as a supply buffer?',
+          opts: [
+            'OPEC+ holds concentrated, discretionary spare capacity skewed to medium/heavy sour; U.S. shale is short-cycle light-sweet supply driven by ongoing capex and investor discipline.',
+            'U.S. shale is mostly heavy sour bitumen with flat decline; OPEC+ relies on steep hyperbolic fracked wells.',
+            'Both respond symmetrically and instantaneously to daily spot price moves.'
+          ],
+          ans: 0,
+          exp: 'OPEC+ manages latent spare capacity politically, while shale responds through continuous drilling cycles with faster cuts than restarts.'
+        },
+        {
+          q: '2. When aviation demand drops sharply, why does excess jet fuel pressure diesel cracks?',
+          opts: [
+            'Jet-range kerosene can be downgraded into the diesel pool, while diesel cannot easily meet strict jet safety specs.',
+            'Airlines routinely swap diesel directly into commercial jet engines.',
+            'Refineries immediately convert all kerosene into alkylate for summer gasoline.'
+          ],
+          ans: 0,
+          exp: 'Flexibility between jet and diesel is one-way: excess kerosene pushes down into middle distillates.'
+        },
+        {
+          q: '3. Why do inland pipeline bottlenecks cause localized crude discounts even when global balances are tight?',
+          opts: [
+            'Pipelines are route-specific under take-or-pay contracts; when egress saturates, marginal barrels must clear locally at a discount.',
+            'Pipelines can be rerouted instantaneously to Asia like VLCC tankers.',
+            'Take-or-pay contracts automatically shut in oil sands mines during small price dips.'
+          ],
+          ans: 0,
+          exp: 'Fixed pipeline corridors trap excess supply upstream until new egress arrives or production cuts.'
+        },
+        {
+          q: '4. What storage behavior does a backwardated forward curve incentivize?',
+          opts: [
+            'Drawing down inventories, because prompt prices exceed deferred prices and penalize holding oil.',
+            'Filling tanks rapidly to lock in positive carry.',
+            'Chartering VLCCs strictly for multi-month floating storage.'
+          ],
+          ans: 0,
+          exp: 'Backwardation rewards prompt delivery and penalizes storage, unlike contango which pays carry.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
