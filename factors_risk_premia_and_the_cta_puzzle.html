@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Factors, Risk Premia, and the CTA Puzzle</title>
+  <style>
+    /* Design tokens and blueprint grid surface */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 60px top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Fixed 280px left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main reading column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 900px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 36px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    h3 { font-size: 1.12rem; margin: 22px 0 8px; color: var(--ink); }
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+    .sec-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.94rem; }
+
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; }
+
+    .svg-wrap {
+      margin: 22px 0;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 560px; }
+
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 1rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 18px;
+    }
+
+    /* Mastery Check */
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Factors, Risk Premia &amp; the CTA Puzzle</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <!-- Collapsible Left Sidebar with Progress Tracker -->
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 5</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="f1" /><a href="#sec1">1. Factors vs. Risk Premia</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f2" /><a href="#sec2">2. What CTAs Trade</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f3" /><a href="#sec3">3. The Insurance Puzzle</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f4" /><a href="#sec4">4. Desk Reality &amp; Friction</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f5" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Courseware Content -->
+  <main>
+    <div class="module-header">
+      <div class="kicker">Special Module — Alternative Risk Premia</div>
+      <h1>Factors, Risk Premia, and the CTA Puzzle</h1>
+      <p>Equities talk about "factors." Macro and futures desks talk about "strategies" or "style premia." Under the hood they describe the same systematic return drivers—except trend following breaks the standard insurance-selling model of risk compensation.</p>
+    </div>
+
+    <!-- Section 01: Factors vs. Risk Premia -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>Are Factors and Risk Premia the Same Thing?</h2>
+      <p>Closely related, but conceptually distinct. <strong>Risk premia</strong> are the expected returns investors demand as economic compensation for bearing systematic risk—equity, credit, duration. <strong>Factors</strong> are measurable characteristics that explain return differences across assets: value, momentum, size, quality, low volatility.</p>
+      <p>A factor may earn a true risk premium (for example, cheap value stocks carrying distress or cyclical risk), or it may come from three other sources:</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Behavioral Biases</h4>
+          <p>Systematic mispricing caused by human psychology—anchoring, underreaction, herding.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Market Frictions</h4>
+          <p>Limits to arbitrage, transaction costs, or mandate rules that stop prices from closing gaps.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Data Mining</h4>
+          <p>Backtest artifacts found by slicing historical data too hard rather than real economic logic.</p>
+        </div>
+        <div class="mini-card">
+          <h4>The Desk Distinction</h4>
+          <p>Risk premia concern why you get paid. Factors are the observable exposures that may or may not pay.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 02: What Do CTAs Trade? -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>What Do CTAs Trade?</h2>
+      <p>CTAs run systematic strategies across liquid global futures: commodities, FX, bonds, and equity indices. The equity world calls these "factors"; the futures world calls them "style premia" or "alternative risk premia." Note that inside the same label, lookback windows, vol-scaling, and rebalance rules create wide dispersion across managers.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Core CTA Strategy Archetypes</div>
+        <div class="tabs" id="ctaTabs" role="tablist">
+          <button class="tab-btn active" data-ct="trend" type="button">Trend (TSMOM)</button>
+          <button class="tab-btn" data-ct="carry" type="button">Carry</button>
+          <button class="tab-btn" data-ct="xsmom" type="button">Cross-Sectional Mom</button>
+          <button class="tab-btn" data-ct="season" type="button">Seasonality Overlay</button>
+        </div>
+        <div class="tab-panel" id="ctaPanel"></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Equity Factor Label</th><th>CTA / Futures Equivalent</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Momentum (absolute)</td><td>Trend Following (Time-Series Momentum)</td></tr>
+          <tr><td>Momentum (relative)</td><td>Cross-Sectional Momentum</td></tr>
+          <tr><td>Carry / Yield</td><td>FX Carry, Bond Carry, Commodity Roll Yield</td></tr>
+          <tr><td>Value</td><td>Long-horizon mean reversion / cheapness vs. fundamental anchor</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 03: The Insurance Puzzle -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>The Insurance Puzzle: Skew Profiles</h2>
+      <p>Traditional risk premia behave like <strong>selling insurance</strong>: steady small gains offset by occasional sharp drawdowns (negative skew). Equity, credit, value, and carry all sit in this bucket.</p>
+      <p>Trend following flips the script. It behaves like <strong>buying insurance</strong>: frequent small losses during choppy ranges, paid for by large convex gains during sustained crises such as 2008 or March 2020 (positive skew).</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Negative Skew Insurance Selling versus Positive Skew Insurance Buying payoff curves">
+          <!-- Negative Skew Box -->
+          <rect x="20" y="20" width="345" height="150" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5" />
+          <text x="192" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#991B1B">Negative Skew (Insurance Selling)</text>
+          <path d="M 45 142 Q 170 140 245 80 Q 275 56 305 142" fill="none" stroke="#991B1B" stroke-width="2.5" />
+          <line x1="45" y1="142" x2="340" y2="142" stroke="#9CA3AF" stroke-width="1" />
+          <text x="192" y="160" text-anchor="middle" font-size="13" fill="#4B5563">Carry, Equity, Credit, Value — steady gains, crash tail</text>
+
+          <!-- Positive Skew Box -->
+          <rect x="395" y="20" width="345" height="150" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.5" />
+          <text x="567" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#166534">Positive Skew (Insurance Buying)</text>
+          <path d="M 425 142 Q 455 56 490 82 Q 565 140 705 142" fill="none" stroke="#166534" stroke-width="2.5" />
+          <line x1="420" y1="142" x2="715" y2="142" stroke="#9CA3AF" stroke-width="1" />
+          <text x="567" y="160" text-anchor="middle" font-size="13" fill="#4B5563">Trend / TSMOM — bleed in chop, convex crisis upside</text>
+        </svg>
+      </div>
+
+      <h3>Four Explanations for Trend's Payoff</h3>
+      <ul>
+        <li><strong>Patience risk:</strong> Compensation for enduring long, grinding drawdowns and whipsaws during trendless markets.</li>
+        <li><strong>Behavioral / structural premium:</strong> Exploiting anchoring, slow institutional rebalancing, and underreaction rather than bearing fundamental economic risk.</li>
+        <li><strong>Flow / liquidity framing (with a caveat):</strong> Academic papers sometimes claim CTAs "provide liquidity" to hedgers. On a live desk, CTAs frequently <em>consume</em> liquidity in fast stress markets—crisis alpha usually comes from convexity and momentum, not passive liquidity provision.</li>
+        <li><strong>Portfolio offset:</strong> Most CTAs blend both profiles—negative-skew carry/value for steady yield alongside positive-skew trend for crisis protection.</li>
+      </ul>
+    </section>
+
+    <!-- Section 04: Desk Reality & Implementation Friction -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>Desk Reality &amp; Implementation Friction</h2>
+      <p>Textbook factor labels look cleaner than realized futures P&amp;L. Three adjustments matter when translating these concepts into a live book:</p>
+      <ul>
+        <li><strong>Carry blurs with spot and convenience yield:</strong> In commodities, roll yield interacts directly with inventory tightness, curve shape, and directional spot drift. It is rarely a pure, isolated return stream separate from price movement.</li>
+        <li><strong>Seasonality is an overlay, not a core factor:</strong> Planting, harvest, heating, and cooling cycles work best as conditional priors or curve tilts rather than broad, standalone cross-asset premia.</li>
+        <li><strong>Execution drag kills paper edges:</strong> Crowding, capacity decay, rebalance turnover, slippage, and margin/funding costs sit between a factor backtest and net P&amp;L.</li>
+      </ul>
+    </section>
+
+    <!-- Assessment: Mastery Check -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe localStorage wrappers
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // 1. Persistent A / A+ / A++ font-size toggle
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_cta_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_cta_font_size') || '18');
+
+      // 2. Responsive sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // 3. Progress bar & checkboxes (module_cta_chk_f1 .. f5)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_cta_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_cta_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // 4. Interactive CTA Strategy Archetype Tabs
+      var ctaInfo = {
+        trend: {
+          title: 'Trend Following (Time-Series Momentum)',
+          body: 'Rides persistent directional moves using moving averages or breakouts. Positive skew—bleeds small in chop, captures convex crisis moves.'
+        },
+        carry: {
+          title: 'Carry',
+          body: 'Harvests yield or roll return across FX rate diffs, bond curves, and commodity term structures. Negative skew—steady gains with crash/de-risking risk.'
+        },
+        xsmom: {
+          title: 'Cross-Sectional Momentum',
+          body: 'Ranks assets inside a universe and goes long recent winners vs. short recent losers. Expresses relative strength rather than absolute direction.'
+        },
+        season: {
+          title: 'Seasonality (Overlay)',
+          body: 'Targets recurring calendar tendencies such as ag harvest cycles or energy heating/cooling demand. Typically used as a conditional overlay rather than a standalone factor.'
+        }
+      };
+      var ctaPanel = document.getElementById('ctaPanel');
+      var ctaBtns = document.querySelectorAll('#ctaTabs .tab-btn');
+      function showCta(key) {
+        var d = ctaInfo[key] || ctaInfo.trend;
+        if (ctaPanel) {
+          ctaPanel.innerHTML = '<strong>' + d.title + '</strong><p style="margin:6px 0 0;">' + d.body + '</p>';
+        }
+        ctaBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-ct') === key);
+        });
+      }
+      ctaBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showCta(btn.getAttribute('data-ct'));
+        });
+      });
+      showCta('trend');
+
+      // 5. Interactive 3-Question Mastery Check
+      var questions = [
+        {
+          q: '1. What separates a risk premium from a factor?',
+          opts: [
+            'Risk premia describe economic compensation for bearing risk; factors are observable characteristics that may or may not earn those premia.',
+            'Factors only exist in futures; risk premia only exist in equities.',
+            'They are strictly identical in every market regime.'
+          ],
+          ans: 0,
+          exp: 'Factor returns can also arise from behavioral biases, frictions, or data mining.'
+        },
+        {
+          q: '2. Why does trend following create an "insurance puzzle" in factor theory?',
+          opts: [
+            'It has zero drawdowns in range-bound markets.',
+            'Unlike carry or credit (negative skew, insurance selling), trend exhibits positive skew resembling insurance buying.',
+            'It can only be traded on equity indices.'
+          ],
+          ans: 1,
+          exp: 'Trend bleeds small in chop and pays out during large sustained dislocations.'
+        },
+        {
+          q: '3. How do most live desks treat seasonality compared to trend and carry?',
+          opts: [
+            'As a guaranteed risk-free arbitrage.',
+            'As a conditional overlay or curve prior rather than a standalone cross-asset factor.',
+            'As a replacement for volatility targeting.'
+          ],
+          ans: 1,
+          exp: 'Calendar effects are narrower and interact heavily with weather, storage, and inventory shifts.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
