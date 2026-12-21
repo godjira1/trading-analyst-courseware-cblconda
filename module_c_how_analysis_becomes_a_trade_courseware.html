@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module C: How Analysis Becomes a Trade</title>
+  <style>
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 920px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 36px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    h3 { font-size: 1.12rem; margin: 22px 0 8px; color: var(--ink); }
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+    .sec-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 20px 0;
+    }
+    .callout strong { color: var(--accent); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.94rem; }
+
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; }
+
+    .svg-wrap {
+      margin: 18px 0;
+      padding: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 560px; }
+
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 1rem; margin: 0 0 12px; color: var(--ink); }
+
+    .gate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      gap: 12px;
+    }
+    .gate-row label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 500; flex: 1; }
+    .gate-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+    .status-banner {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .status-pass { background: var(--ok-bg); color: var(--ok); border-color: #86EFAC; }
+    .status-pbh { background: var(--warn-bg); color: var(--warn); border-color: #FCD34D; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+    .tab-panel p { margin: 6px 0 0; font-size: 0.95rem; }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .slider-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .slider-field label span { font-weight: 700; color: var(--accent); }
+    .slider-field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .payoff-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .calc-field label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .calc-field input {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .calc-out {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+    }
+    .metric-label { font-size: 0.8rem; color: var(--muted); }
+    .metric-val { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Analyst Module C — Trade Construction</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 10</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="c1" /><a href="#sec1">1. From Observer to Participant</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="c2" /><a href="#sec2">2. Structured Thesis Components</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="c3" /><a href="#sec3">3. The Tradability Gate &amp; PBH</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="c4" /><a href="#sec4">4. Pre-Flight Checklist</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="c5" /><a href="#sec5">5. Expressing the View</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="c6" /><a href="#sec6">6. Sizing: The Defense Mechanism</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="c7" /><a href="#sec7">7. Bias &amp; Thesis Journal</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="c8" /><a href="#sec8">8. Managing the Trade</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="c9" /><a href="#sec9">9. Module Outcome</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="c10" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Analyst Module C</div>
+      <h1>How Analysis Becomes a Trade</h1>
+      <p>Once capital goes behind a view, the job shifts from estimating probability to managing expectancy, sizing, and exits. Losing trades happen regularly even on well-argued setups. Keep every loss survivable, intentional, and inside a repeatable process.</p>
+    </div>
+
+    <!-- SECTION 1 -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>From Observer to Participant</h2>
+      <p>A view costs nothing until capital is deployed. The moment a position goes on, the question shifts from <strong>Probability</strong> (what is likely to happen) to <strong>Expectancy</strong> (what you make when the thesis lands versus what you lose when it breaks).</p>
+      <p>Fundamentals, quantitative context, and price action build a coherent view. Taking risk adds four requirements: a defined entry, a defined exit, a measurable mechanism for realizing value, and an explicit invalidation point. Skip invalidation and you hold a gamble dressed up as research.</p>
+      <p>Timing, flows, and liquidity regimes inject irreducible randomness. Expect a meaningful fraction of losing trades on any desk. Treat each ticket as a probabilistic bet.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Observer to Participant flow diagram">
+          <defs>
+            <marker id="arr1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#1E3A5F" />
+            </marker>
+          </defs>
+          <rect x="12" y="25" width="160" height="96" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.5" />
+          <text x="92" y="58" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Analyst View</text>
+          <text x="92" y="84" text-anchor="middle" font-size="14" fill="#4B5563">Probability &amp; drivers</text>
+          <text x="92" y="104" text-anchor="middle" font-size="13" fill="#4B5563">Zero capital at risk</text>
+
+          <line x1="176" y1="73" x2="218" y2="73" stroke="#1E3A5F" stroke-width="2.5" marker-end="url(#arr1)" />
+
+          <rect x="224" y="25" width="175" height="96" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5" />
+          <text x="311" y="58" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A5F">Trade Structure</text>
+          <text x="311" y="84" text-anchor="middle" font-size="14" fill="#111827">Entry &amp; exit defined</text>
+          <text x="311" y="104" text-anchor="middle" font-size="13" fill="#4B5563">Invalidation locked in</text>
+
+          <line x1="403" y1="73" x2="445" y2="73" stroke="#1E3A5F" stroke-width="2.5" marker-end="url(#arr1)" />
+
+          <rect x="451" y="25" width="145" height="96" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.5" />
+          <text x="523" y="58" text-anchor="middle" font-size="16" font-weight="700" fill="#166534">Expectancy</text>
+          <text x="523" y="84" text-anchor="middle" font-size="14" fill="#111827">Payoff vs. loss</text>
+          <text x="523" y="104" text-anchor="middle" font-size="13" fill="#4B5563">Distribution framed</text>
+
+          <line x1="600" y1="73" x2="636" y2="73" stroke="#1E3A5F" stroke-width="2.5" marker-end="url(#arr1)" />
+
+          <rect x="642" y="25" width="106" height="96" rx="8" fill="#111827" stroke="#111827" />
+          <text x="695" y="64" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">Risk On</text>
+          <text x="695" y="90" text-anchor="middle" font-size="13" fill="#D1D5DB">Survivable bet</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>Components of a Structured Thesis</h2>
+      <p>A working thesis pulls from five building blocks. You rarely need all five firing simultaneously; if all five look effortless, check whether you are forcing the pitch. Anchor the trade on at least one concrete driver and state clearly which other blocks actually back it.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>1. Dominant Fundamental Driver</h4>
+          <p>The one or two pressures moving price right now. Drivers rotate: supply tightness runs the tape one month, macro policy the next. Name the mechanism and state why it matters now.</p>
+        </div>
+        <div class="mini-card">
+          <h4>2. Quantitative Anchors</h4>
+          <p>Where price sits in its historical distribution. "Cheap" is opinion. "Trading in the 10th percentile of its five-year real-adjusted range" gives a measurable gauge of elasticity.</p>
+        </div>
+        <div class="mini-card">
+          <h4>3. Risk Environment</h4>
+          <p>Volatility regime, liquidity depth, dealer positioning, and passive flows. Low-vol trends support linear futures; choppy high-vol regimes often require options convexity.</p>
+        </div>
+        <div class="mini-card">
+          <h4>4. Structural Risks</h4>
+          <p>Market plumbing that distorts price independently of value: refinery outages, shipping bottlenecks, linepack limits, pipeline maintenance, contract specs, and regulatory deadlines.</p>
+        </div>
+        <div class="mini-card">
+          <h4>5. Analogs</h4>
+          <p>Prior episodes with similar inventories, macro settings, or policy backdrops. When current price diverges sharply from the analog, an unseen driver is usually active.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>The Tradability Gate &amp; PBH File</h2>
+      <p>Accurate market views still lose money when they lack a positive-expectancy expression. Screen every thesis through four gates before allocating capital.</p>
+      <ul>
+        <li><strong>Liquidity:</strong> Confirm tight entry and exit execution under stress. Thin books widen slippage and trap risk.</li>
+        <li><strong>Cost of Carry:</strong> Check whether roll or funding bleed eats the expected move. Long commodities in steep contango need rallies big enough to clear negative carry.</li>
+        <li><strong>Volatility:</strong> Rich implied vol lifts option break-evens out of reach. Low vol hides sudden regime-shift risk. Match the expression to the vol state.</li>
+        <li><strong>Instrument Integrity:</strong> Verify the listed contract tracks the exact physical grade, region, or delivery spec in your thesis. Basis mismatch breaks P&amp;L even on a correct view.</li>
+      </ul>
+
+      <div class="callout">
+        <strong>Planning Before Hostilities (PBH) File:</strong> Park any thesis that fails a gate in the PBH file. Wait for curves to flatten, vol to reset, or a catalyst to hit so you can execute immediately while others scramble to update models.
+      </div>
+
+      <div class="tool-box" id="gateTool">
+        <div class="tool-title">Interactive: 4-Gate Tradability Checker</div>
+        <div class="gate-row"><label><input type="checkbox" class="gate-cb" /> <span><strong>Liquidity:</strong> Tight spreads, executable exit under stress</span></label></div>
+        <div class="gate-row"><label><input type="checkbox" class="gate-cb" /> <span><strong>Cost of Carry:</strong> Expected move clears roll/funding bleed</span></label></div>
+        <div class="gate-row"><label><input type="checkbox" class="gate-cb" /> <span><strong>Volatility:</strong> Implied vol matches payoff &amp; horizon</span></label></div>
+        <div class="gate-row"><label><input type="checkbox" class="gate-cb" /> <span><strong>Instrument Integrity:</strong> Listed contract tracks target grade/region</span></label></div>
+        <div class="status-banner status-pbh" id="gateStatus">Status: Route to PBH File (4 gates unchecked)</div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>The Pre-Flight Checklist (Interrogation)</h2>
+      <p>Run three quick checks before clicking buy or sell. They strip out loose storytelling and force clear exit rules up front.</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Invalidation Point</h4>
+          <p>Write down the exact price level, data release, or market behavior that disproves the thesis. Without it, losers turn into emotional negotiations.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Narrative Check</h4>
+          <p>Separate measurable facts (inventory, cost curves, flows, positioning) from the story on top. Whenever the pitch leans heavily on story, cut size.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Pre-Mortem</h4>
+          <p>Assume one month passed and the position hit max plausible loss. Write how it broke: correlation shift, failed catalyst, policy shock, or vol regime change.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Section 05</div>
+      <h2>Expressing the View</h2>
+      <p>The expression sets convexity, liquidity, carry profile, and path dependency. Pick the simplest structure that captures the thesis with the fewest hidden failure modes. Extra legs multiply ways to break during stress.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Expression Switcher &amp; Live Payoff Chart</div>
+
+        <div class="tabs" id="exprTabs" role="tablist">
+          <button class="tab-btn active" data-expr="futures" type="button">Outright Futures</button>
+          <button class="tab-btn" data-expr="spreads" type="button">Spreads / RV</button>
+          <button class="tab-btn" data-expr="longcall" type="button">Long Call Option</button>
+          <button class="tab-btn" data-expr="shortput" type="button">Short Put Option</button>
+        </div>
+
+        <div class="tab-panel" id="exprPanel"></div>
+
+        <div class="slider-row" id="exprSliders"></div>
+
+        <div class="svg-wrap" style="margin: 12px 0 0;">
+          <svg id="payoffSvg" viewBox="0 0 760 280" width="760" height="280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive P&L payoff chart"></svg>
+        </div>
+
+        <div class="payoff-metrics" id="payoffMetrics"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Section 06</div>
+      <h2>Sizing: The Defense Mechanism</h2>
+      <p>Sizing keeps the book alive. Identical notional tickets carry very different risk: $10M in interest rate futures behaves calmly, while $10M in natural gas can wipe out a month. Size inversely to volatility. When volatility doubles, halve the position so unintentional leverage never builds up.</p>
+      <p>Track correlation at the portfolio level. Holding long crude, long gasoline, and short airlines represents one concentrated bet on higher energy prices split across three tickets. Correlations compress during macro stress and stack losses simultaneously.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Volatility-Targeted Sizing Calculator</div>
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="riskBudget">Daily Risk Budget ($)</label>
+            <input type="number" id="riskBudget" value="25000" min="1000" step="1000" />
+          </div>
+          <div class="calc-field">
+            <label for="assetVol">Daily Volatility (%)</label>
+            <input type="number" id="assetVol" value="1.5" min="0.1" step="0.1" />
+          </div>
+          <div class="calc-field">
+            <label for="volMult">Stress Vol Multiplier (×)</label>
+            <input type="number" id="volMult" value="2.0" min="1.0" step="0.5" />
+          </div>
+        </div>
+        <div class="calc-out">
+          <div>
+            <div class="metric-label">Base Notional Size</div>
+            <div class="metric-val" id="baseSizeOut">$1,666,667</div>
+          </div>
+          <div>
+            <div class="metric-label">Stress-Adjusted Size</div>
+            <div class="metric-val" id="stressSizeOut">$833,333</div>
+          </div>
+          <div>
+            <div class="metric-label">Daily Vol Exposure</div>
+            <div class="metric-val" id="volExpOut">$25,000</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section class="card" id="sec7">
+      <div class="sec-num">Section 07</div>
+      <h2>Bias &amp; the Thesis Journal</h2>
+      <p>Objectivity drops the moment capital is live. Watch for three recurring biases:</p>
+      <table>
+        <thead>
+          <tr><th>Bias</th><th>Desk Symptom</th><th>Operational Counter</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Confirmation Bias</strong></td><td>Downplaying adverse releases while amplifying supportive anecdotes.</td><td>Compare new data against the written entry thesis before adjusting size.</td></tr>
+          <tr><td><strong>Sunk Cost Bias</strong></td><td>Holding losers to avoid realizing pain, defending an entry price the market ignores.</td><td>Ask one question: would I put this trade on fresh at today's level?</td></tr>
+          <tr><td><strong>Recency Bias</strong></td><td>Extrapolating the last few sessions, chasing thin breakouts or cutting winners early.</td><td>Re-anchor to 5-year distributions and structural drivers.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <strong>The Thesis Journal:</strong> Write down three factual, measurable reasons before entry—inventory balance, flow setup, vol regime, catalyst timing. If those three reasons disappear, exit. New reasons invented mid-trade flag narrative drift.
+      </div>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section class="card" id="sec8">
+      <div class="sec-num">Section 08</div>
+      <h2>Managing the Trade</h2>
+      <p>Entry draws the attention; P&amp;L gets decided after the fill. Watch for <strong>drift</strong>: a trade opened for tight physical supply can morph weeks later into a macro positioning squeeze. Re-underwrite the book whenever the driver changes.</p>
+      <p>Enter small to test the tape. Scale up only when price confirms the thesis through clean data reactions or strong participation. Never average down on a loser—that simply refuses to accept invalidation.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three trade exit types">
+          <rect x="20" y="24" width="220" height="114" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5" />
+          <text x="130" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#991B1B">Technical Exit</text>
+          <text x="130" y="84" text-anchor="middle" font-size="14" fill="#111827">Structural level breaks.</text>
+          <text x="130" y="106" text-anchor="middle" font-size="13" fill="#4B5563">Execution logic is gone.</text>
+
+          <rect x="270" y="24" width="220" height="114" rx="8" fill="#FFFBEB" stroke="#92400E" stroke-width="1.5" />
+          <text x="380" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#92400E">Fundamental Exit</text>
+          <text x="380" y="84" text-anchor="middle" font-size="14" fill="#111827">New data refutes thesis.</text>
+          <text x="380" y="106" text-anchor="middle" font-size="13" fill="#4B5563">Supply, policy, or stocks flip.</text>
+
+          <rect x="520" y="24" width="220" height="114" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5" />
+          <text x="630" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A5F">Time Exit</text>
+          <text x="630" y="84" text-anchor="middle" font-size="14" fill="#111827">Catalyst window expired.</text>
+          <text x="630" y="106" text-anchor="middle" font-size="13" fill="#4B5563">Dead trade invites drift.</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 9 -->
+    <section class="card" id="sec9">
+      <div class="sec-num">Section 09</div>
+      <h2>Module Outcome</h2>
+      <p>This workflow sits directly between research and live P&amp;L. You can screen views through the four-gate Tradability Gate, park un-executable setups in a PBH file, interrogate a thesis before risking capital, pick the cleanest expression, size inversely to volatility, keep a three-reason Thesis Journal, and execute Technical, Fundamental, and Time exits consistently.</p>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Font sizing with localStorage
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-size') === valid);
+        });
+        try { localStorage.setItem('module_c_font_size', valid); } catch (e) {}
+      }
+      fontBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          applyFont(b.getAttribute('data-size'));
+        });
+      });
+      var savedFont = '18';
+      try { savedFont = localStorage.getItem('module_c_font_size') || '18'; } catch (e) {}
+      applyFont(savedFont);
+
+      // 2. Mobile sidebar toggle
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // 3. Progress checkboxes
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done++;
+          try {
+            localStorage.setItem('module_c_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+          } catch (e) {}
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        try {
+          cb.checked = localStorage.getItem('module_c_chk_' + cb.getAttribute('data-check')) === '1';
+        } catch (e) {}
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // 4. Interactive 4-Gate Tradability Checker
+      var gateCbs = document.querySelectorAll('.gate-cb');
+      var gateStatus = document.getElementById('gateStatus');
+      function updateGates() {
+        var passed = 0;
+        gateCbs.forEach(function (cb) { if (cb.checked) passed++; });
+        if (!gateStatus) return;
+        if (passed === gateCbs.length) {
+          gateStatus.className = 'status-banner status-pass';
+          gateStatus.textContent = 'Status: Cleared for Pre-Flight Checklist (4 / 4 gates passed)';
+        } else {
+          var rem = gateCbs.length - passed;
+          gateStatus.className = 'status-banner status-pbh';
+          gateStatus.textContent = 'Status: Route to PBH File (' + rem + ' gate' + (rem === 1 ? '' : 's') + ' unchecked)';
+        }
+      }
+      gateCbs.forEach(function (cb) { cb.addEventListener('change', updateGates); });
+      updateGates();
+
+      // 5. Section 5: Interactive Expression Switcher & Live SVG Payoff Chart
+      var exprData = {
+        futures: {
+          title: 'Outright Futures',
+          desc: 'Pure 1:1 linear delta. Suited for high-conviction directional views with clear timing and steady trend flow. Losses scale linearly, so loose stops hurt quickly in choppy markets.'
+        },
+        spreads: {
+          title: 'Spreads / Relative Value',
+          desc: 'Pairs a long leg and short leg to strip out broad market beta and isolate time spreads, refinery margins, or regional diffs. Correlation breaks can inject sudden directional risk.'
+        },
+        longcall: {
+          title: 'Long Call Option',
+          desc: 'Capped downside (premium paid) with uncapped upside convexity. Fits uncertain catalyst timing or noisy regimes. High implied volatility pushes the break-even further away.'
+        },
+        shortput: {
+          title: 'Short Put Option',
+          desc: 'Collects upfront premium to monetize range-bound flow or an upside floor. Caps profit at the premium collected while carrying steep downside exposure if the market drops sharply.'
+        }
+      };
+
+      var exprState = {
+        tab: 'futures',
+        futEntry: 100,
+        futStopDist: 8,
+        sprEntry: 0,
+        sprShock: 5,
+        callStrike: 100,
+        callPrem: 5,
+        putStrike: 100,
+        putPrem: 5
+      };
+
+      var exprPanel = document.getElementById('exprPanel');
+      var exprSliders = document.getElementById('exprSliders');
+      var payoffSvg = document.getElementById('payoffSvg');
+      var payoffMetrics = document.getElementById('payoffMetrics');
+      var exprBtns = document.querySelectorAll('#exprTabs .tab-btn');
+
+      function fmtSigned(n) {
+        if (n > 0) return '+$' + n;
+        if (n < 0) return '-$' + Math.abs(n);
+        return '$0';
+      }
+
+      function renderExprSliders() {
+        if (!exprSliders) return;
+        var t = exprState.tab;
+        if (t === 'futures') {
+          exprSliders.innerHTML =
+            '<div class="slider-field">' +
+              '<label for="sl1">Entry Price <span id="sl1Val">$' + exprState.futEntry + '</span></label>' +
+              '<input type="range" id="sl1" min="80" max="120" step="1" value="' + exprState.futEntry + '" />' +
+            '</div>' +
+            '<div class="slider-field">' +
+              '<label for="sl2">Stop Distance <span id="sl2Val">$' + exprState.futStopDist + '</span></label>' +
+              '<input type="range" id="sl2" min="2" max="20" step="1" value="' + exprState.futStopDist + '" />' +
+            '</div>';
+          document.getElementById('sl1').addEventListener('input', function (e) {
+            exprState.futEntry = Number(e.target.value);
+            document.getElementById('sl1Val').textContent = '$' + exprState.futEntry;
+            renderPayoff();
+          });
+          document.getElementById('sl2').addEventListener('input', function (e) {
+            exprState.futStopDist = Number(e.target.value);
+            document.getElementById('sl2Val').textContent = '$' + exprState.futStopDist;
+            renderPayoff();
+          });
+        } else if (t === 'spreads') {
+          exprSliders.innerHTML =
+            '<div class="slider-field">' +
+              '<label for="sl1">Spread Entry <span id="sl1Val">' + (exprState.sprEntry > 0 ? '+' : '') + exprState.sprEntry + '</span></label>' +
+              '<input type="range" id="sl1" min="-10" max="10" step="1" value="' + exprState.sprEntry + '" />' +
+            '</div>' +
+            '<div class="slider-field">' +
+              '<label for="sl2">Correlation Break / Leg Shock <span id="sl2Val">$' + exprState.sprShock + '</span></label>' +
+              '<input type="range" id="sl2" min="0" max="15" step="1" value="' + exprState.sprShock + '" />' +
+            '</div>';
+          document.getElementById('sl1').addEventListener('input', function (e) {
+            exprState.sprEntry = Number(e.target.value);
+            document.getElementById('sl1Val').textContent = (exprState.sprEntry > 0 ? '+' : '') + exprState.sprEntry;
+            renderPayoff();
+          });
+          document.getElementById('sl2').addEventListener('input', function (e) {
+            exprState.sprShock = Number(e.target.value);
+            document.getElementById('sl2Val').textContent = '$' + exprState.sprShock;
+            renderPayoff();
+          });
+        } else if (t === 'longcall') {
+          exprSliders.innerHTML =
+            '<div class="slider-field">' +
+              '<label for="sl1">Strike Price <span id="sl1Val">$' + exprState.callStrike + '</span></label>' +
+              '<input type="range" id="sl1" min="85" max="115" step="1" value="' + exprState.callStrike + '" />' +
+            '</div>' +
+            '<div class="slider-field">' +
+              '<label for="sl2">Premium Paid <span id="sl2Val">$' + exprState.callPrem + '</span></label>' +
+              '<input type="range" id="sl2" min="1" max="15" step="1" value="' + exprState.callPrem + '" />' +
+            '</div>';
+          document.getElementById('sl1').addEventListener('input', function (e) {
+            exprState.callStrike = Number(e.target.value);
+            document.getElementById('sl1Val').textContent = '$' + exprState.callStrike;
+            renderPayoff();
+          });
+          document.getElementById('sl2').addEventListener('input', function (e) {
+            exprState.callPrem = Number(e.target.value);
+            document.getElementById('sl2Val').textContent = '$' + exprState.callPrem;
+            renderPayoff();
+          });
+        } else {
+          exprSliders.innerHTML =
+            '<div class="slider-field">' +
+              '<label for="sl1">Strike Price <span id="sl1Val">$' + exprState.putStrike + '</span></label>' +
+              '<input type="range" id="sl1" min="85" max="115" step="1" value="' + exprState.putStrike + '" />' +
+            '</div>' +
+            '<div class="slider-field">' +
+              '<label for="sl2">Premium Collected <span id="sl2Val">$' + exprState.putPrem + '</span></label>' +
+              '<input type="range" id="sl2" min="1" max="15" step="1" value="' + exprState.putPrem + '" />' +
+            '</div>';
+          document.getElementById('sl1').addEventListener('input', function (e) {
+            exprState.putStrike = Number(e.target.value);
+            document.getElementById('sl1Val').textContent = '$' + exprState.putStrike;
+            renderPayoff();
+          });
+          document.getElementById('sl2').addEventListener('input', function (e) {
+            exprState.putPrem = Number(e.target.value);
+            document.getElementById('sl2Val').textContent = '$' + exprState.putPrem;
+            renderPayoff();
+          });
+        }
+      }
+
+      function renderPayoff() {
+        if (!payoffSvg || !payoffMetrics) return;
+
+        var t = exprState.tab;
+        var W = 760, H = 280;
+        var padL = 72, padR = 28, padT = 34, padB = 48;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+
+        var xMin = 65, xMax = 135, yMin = -30, yMax = 30;
+        var xAxisLabel = 'Underlying Price ($)';
+        var markerX = 100, markerLabel = 'Entry $100';
+        var beX = 100;
+        var beLabel = 'BE $100';
+        var payoffFn;
+        var maxLossText = '';
+        var beText = '';
+        var profileText = '';
+        var extraHtml = '';
+
+        if (t === 'futures') {
+          xMin = 65; xMax = 135; yMin = -30; yMax = 30;
+          markerX = exprState.futEntry;
+          markerLabel = 'Entry $' + exprState.futEntry;
+          beX = exprState.futEntry;
+          beLabel = 'BE $' + exprState.futEntry;
+          payoffFn = function (x) { return x - exprState.futEntry; };
+          var stopPrice = exprState.futEntry - exprState.futStopDist;
+          maxLossText = '-$' + exprState.futStopDist + ' at stop (uncapped w/o stop)';
+          beText = '$' + exprState.futEntry;
+          profileText = 'Linear 1:1 Delta';
+          if (stopPrice >= xMin && stopPrice <= xMax) {
+            extraHtml = { stopX: stopPrice };
+          }
+        } else if (t === 'spreads') {
+          xMin = -25; xMax = 25; yMin = -25; yMax = 25;
+          xAxisLabel = 'Spread Level ($ / Unit)';
+          markerX = exprState.sprEntry;
+          markerLabel = 'Entry ' + (exprState.sprEntry > 0 ? '+' : '') + exprState.sprEntry;
+          beX = exprState.sprEntry + exprState.sprShock * 0.6;
+          beLabel = 'Shock BE ' + (beX > 0 ? '+' : '') + beX.toFixed(1);
+          payoffFn = function (x) { return x - exprState.sprEntry - exprState.sprShock * 0.6; };
+          maxLossText = 'Leg shock: -$' + exprState.sprShock + ' shift';
+          beText = (beX > 0 ? '+' : '') + beX.toFixed(1) + ' spread';
+          profileText = 'Relative Value (Basis Risk)';
+        } else if (t === 'longcall') {
+          xMin = 65; xMax = 135; yMin = -20; yMax = 35;
+          markerX = exprState.callStrike;
+          markerLabel = 'Strike $' + exprState.callStrike;
+          beX = exprState.callStrike + exprState.callPrem;
+          beLabel = 'BE $' + beX;
+          payoffFn = function (x) { return Math.max(0, x - exprState.callStrike) - exprState.callPrem; };
+          maxLossText = '-$' + exprState.callPrem + ' (capped at premium)';
+          beText = '$' + beX;
+          profileText = 'Convex (Long Gamma)';
+        } else {
+          xMin = 65; xMax = 135; yMin = -35; yMax = 20;
+          markerX = exprState.putStrike;
+          markerLabel = 'Strike $' + exprState.putStrike;
+          beX = exprState.putStrike - exprState.putPrem;
+          beLabel = 'BE $' + beX;
+          payoffFn = function (x) { return exprState.putPrem - Math.max(0, exprState.putStrike - x); };
+          maxLossText = 'Strike - Prem ($' + Math.max(0, exprState.putStrike - exprState.putPrem) + ' downside)';
+          beText = '$' + beX;
+          profileText = 'Capped Gain / Short Gamma';
+        }
+
+        function xPx(x) { return padL + ((x - xMin) / (xMax - xMin)) * plotW; }
+        function yPx(y) { return padT + ((yMax - y) / (yMax - yMin)) * plotH; }
+        function clampY(py) { return Math.max(padT, Math.min(padT + plotH, py)); }
+
+        var yZero = yPx(0);
+        var steps = 140;
+        var greenPoly = [];
+        var redPoly = [];
+        var linePts = [];
+
+        for (var i = 0; i <= steps; i++) {
+          var x = xMin + (i / steps) * (xMax - xMin);
+          var y = payoffFn(x);
+          var px = xPx(x).toFixed(1);
+          var py = clampY(yPx(y)).toFixed(1);
+          var yz = yZero.toFixed(1);
+          linePts.push(px + ',' + py);
+          greenPoly.push(px + ',' + (y > 0 ? py : yz));
+          redPoly.push(px + ',' + (y < 0 ? py : yz));
+        }
+
+        var gShape = xPx(xMin).toFixed(1) + ',' + yZero.toFixed(1) + ' ' + greenPoly.join(' ') + ' ' + xPx(xMax).toFixed(1) + ',' + yZero.toFixed(1);
+        var rShape = xPx(xMin).toFixed(1) + ',' + yZero.toFixed(1) + ' ' + redPoly.join(' ') + ' ' + xPx(xMax).toFixed(1) + ',' + yZero.toFixed(1);
+
+        var gridSvg = '';
+        for (var g = 0; g <= 4; g++) {
+          var yv = Math.round(yMin + (g / 4) * (yMax - yMin));
+          var gpy = yPx(yv).toFixed(1);
+          gridSvg += '<line x1="' + padL + '" y1="' + gpy + '" x2="' + (W - padR) + '" y2="' + gpy + '" stroke="#E5E7EB" stroke-width="1" />';
+          gridSvg += '<text x="' + (padL - 8) + '" y="' + (Number(gpy) + 4) + '" text-anchor="end" font-size="12" fill="#4B5563">' + fmtSigned(yv) + '</text>';
+        }
+        for (var k = 0; k <= 6; k++) {
+          var xv = Math.round(xMin + (k / 6) * (xMax - xMin));
+          var gpx = xPx(xv).toFixed(1);
+          var xlbl = (t === 'spreads') ? ((xv > 0 ? '+' : '') + xv) : ('$' + xv);
+          gridSvg += '<line x1="' + gpx + '" y1="' + padT + '" x2="' + gpx + '" y2="' + (padT + plotH) + '" stroke="#F3F4F6" stroke-width="1" />';
+          gridSvg += '<text x="' + gpx + '" y="' + (padT + plotH + 18) + '" text-anchor="middle" font-size="12" fill="#4B5563">' + xlbl + '</text>';
+        }
+
+        var mx = xPx(markerX).toFixed(1);
+        var stopSvg = '';
+        if (extraHtml && typeof extraHtml.stopX === 'number') {
+          var sx = xPx(extraHtml.stopX).toFixed(1);
+          stopSvg =
+            '<line x1="' + sx + '" y1="' + padT + '" x2="' + sx + '" y2="' + (padT + plotH) + '" stroke="#991B1B" stroke-width="2" stroke-dasharray="5 4" />' +
+            '<text x="' + sx + '" y="' + (padT + plotH - 8) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">Stop $' + extraHtml.stopX + '</text>';
+        }
+
+        var beSvg = '';
+        if (beX >= xMin && beX <= xMax) {
+          var bx = xPx(beX).toFixed(1);
+          var lblY = Math.max(padT + 14, yZero - 12).toFixed(1);
+          beSvg =
+            '<circle cx="' + bx + '" cy="' + yZero.toFixed(1) + '" r="6" fill="#111827" stroke="#FFFFFF" stroke-width="2" />' +
+            '<text x="' + bx + '" y="' + lblY + '" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">' + beLabel + '</text>';
+        }
+
+        payoffSvg.innerHTML =
+          gridSvg +
+          '<polygon points="' + gShape + '" fill="#166534" fill-opacity="0.16" />' +
+          '<polygon points="' + rShape + '" fill="#991B1B" fill-opacity="0.16" />' +
+          '<line x1="' + padL + '" y1="' + yZero.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yZero.toFixed(1) + '" stroke="#111827" stroke-width="2" stroke-dasharray="6 4" />' +
+          '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" stroke="#9CA3AF" stroke-width="1.5" />' +
+          '<line x1="' + mx + '" y1="' + padT + '" x2="' + mx + '" y2="' + (padT + plotH) + '" stroke="#1E3A5F" stroke-width="1.8" stroke-dasharray="4 4" />' +
+          '<text x="' + mx + '" y="' + (padT - 10) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A5F">' + markerLabel + '</text>' +
+          stopSvg +
+          '<polyline points="' + linePts.join(' ') + '" fill="none" stroke="#1E3A5F" stroke-width="3.2" stroke-linejoin="round" />' +
+          beSvg +
+          '<text x="' + (padL + plotW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">' + xAxisLabel + '</text>' +
+          '<text x="16" y="' + (padT + plotH / 2) + '" text-anchor="middle" font-size="13" font-weight="600" fill="#111827" transform="rotate(-90 16 ' + (padT + plotH / 2) + ')">P&amp;L per Unit ($)</text>';
+
+        payoffMetrics.innerHTML =
+          '<div><div class="metric-label">Max Loss</div><div class="metric-val" style="color:#991B1B;">' + maxLossText + '</div></div>' +
+          '<div><div class="metric-label">Break-Even</div><div class="metric-val">' + beText + '</div></div>' +
+          '<div><div class="metric-label">Payoff Profile</div><div class="metric-val" style="color:#166534;">' + profileText + '</div></div>';
+      }
+
+      function selectExprTab(tabKey) {
+        if (!exprData[tabKey]) return;
+        exprState.tab = tabKey;
+        var d = exprData[tabKey];
+        if (exprPanel) {
+          exprPanel.innerHTML = '<strong>' + d.title + '</strong><p>' + d.desc + '</p>';
+        }
+        exprBtns.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-expr') === tabKey);
+        });
+        renderExprSliders();
+        renderPayoff();
+      }
+
+      exprBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          selectExprTab(b.getAttribute('data-expr'));
+        });
+      });
+
+      // Render immediately on load
+      selectExprTab('futures');
+
+      // 6. Volatility Sizing Calculator
+      var riskBudget = document.getElementById('riskBudget');
+      var assetVol = document.getElementById('assetVol');
+      var volMult = document.getElementById('volMult');
+      var baseSizeOut = document.getElementById('baseSizeOut');
+      var stressSizeOut = document.getElementById('stressSizeOut');
+      var volExpOut = document.getElementById('volExpOut');
+
+      function fmtUsd(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+      function updateCalc() {
+        if (!riskBudget || !assetVol || !volMult) return;
+        var r = Math.max(0, parseFloat(riskBudget.value) || 0);
+        var v = Math.max(0.01, parseFloat(assetVol.value) || 1) / 100;
+        var m = Math.max(1, parseFloat(volMult.value) || 1);
+        var base = r / v;
+        if (baseSizeOut) baseSizeOut.textContent = fmtUsd(base);
+        if (stressSizeOut) stressSizeOut.textContent = fmtUsd(base / m);
+        if (volExpOut) volExpOut.textContent = fmtUsd(r);
+      }
+      [riskBudget, assetVol, volMult].forEach(function (el) {
+        if (el) el.addEventListener('input', updateCalc);
+      });
+      updateCalc();
+
+      // 7. 6-Question Mastery Check
+      var questions = [
+        {
+          q: '1. What changes when you move from holding a market view to putting capital on it?',
+          opts: [
+            'You shift from probability to expectancy and payoff distribution.',
+            'You ignore quantitative anchors.',
+            'You stop expecting losing trades.'
+          ],
+          ans: 0,
+          exp: 'Once risk is live, payoff asymmetry and loss containment matter as much as odds.'
+        },
+        {
+          q: '2. Where does a valid thesis go when it fails one of the four Tradability Gates?',
+          opts: [
+            'Size it smaller and trade anyway.',
+            'Park it in the Planning Before Hostilities (PBH) file.',
+            'Discard the research permanently.'
+          ],
+          ans: 1,
+          exp: 'PBH keeps researched ideas ready until curves, vol, or liquidity make them executable.'
+        },
+        {
+          q: '3. If a thesis relies mostly on story rather than measurable facts, what is the right move?',
+          opts: [
+            'Use higher leverage.',
+            'Double your stop distance.',
+            'Reduce position size.'
+          ],
+          ans: 2,
+          exp: 'The Narrative Check trims exposure whenever facts are thin relative to story.'
+        },
+        {
+          q: '4. When daily volatility doubles, what happens to notional size under volatility targeting?',
+          opts: [
+            'Cut size in half.',
+            'Keep notional constant.',
+            'Double size to capture moves.'
+          ],
+          ans: 0,
+          exp: 'Sizing inversely to volatility keeps daily risk budget steady across regimes.'
+        },
+        {
+          q: '5. Which bias shows up when you refuse to close a loser because realizing the P&L hurts?',
+          opts: [
+            'Confirmation bias.',
+            'Sunk cost bias.',
+            'Recency bias.'
+          ],
+          ans: 1,
+          exp: 'The market ignores your entry price; judge the position at today’s level.'
+        },
+        {
+          q: '6. A catalyst window expires and the expected move never showed up. Which exit applies?',
+          opts: [
+            'Technical exit.',
+            'Fundamental exit.',
+            'Time exit.'
+          ],
+          ans: 2,
+          exp: 'Every thesis has a shelf life; stale positions invite drift and random noise.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
