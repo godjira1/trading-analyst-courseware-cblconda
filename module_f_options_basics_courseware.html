@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module F: Options Basics</title>
+  <style>
+    /* Design tokens and blueprint grid surface */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Sticky top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Collapsible left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Primary courseware column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 900px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 36px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    p { margin: 0 0 16px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+    .sec-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.94rem; }
+
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; }
+
+    .svg-wrap {
+      margin: 22px 0;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 560px; }
+
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 1rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 18px;
+    }
+
+    .align-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .align-opt {
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 600;
+      text-align: left;
+      color: var(--ink);
+    }
+    .align-opt.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .status-dir { background: var(--accent-soft); color: var(--accent); border-color: #93C5FD; }
+    .status-rv { background: var(--ok-bg); color: var(--ok); border-color: #86EFAC; }
+    .status-bad { background: var(--bad-bg); color: var(--bad); border-color: #FCA5A5; }
+    .status-warn { background: var(--warn-bg); color: var(--warn); border-color: #FCD34D; }
+
+    .mech-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .mech-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+    }
+    .mech-card h4 { margin: 0 0 6px; font-size: 0.95rem; color: var(--ink); }
+    .mech-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+      .grid-2, .mech-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Analyst Module F — Options Basics</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 8</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="f1" /><a href="#sec1">1. What an Option Actually Is</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f2" /><a href="#sec2">2. The Greeks</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f3" /><a href="#sec3">3. Risk-Shaping Structures</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f4" /><a href="#sec4">4. Physical Optionality</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f5" /><a href="#sec5">5. Gamma Scalping</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f6" /><a href="#sec6">6. Matching Structure to View</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f7" /><a href="#sec7">7. Module Outcome</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="f8" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Analyst Module F</div>
+      <h1>Options Basics</h1>
+      <p>Options reshape payoffs, control time and volatility exposure, and add convexity that futures cannot match. On a desk, they handle uncertainty, asymmetric risk, and portfolio hedges. The job is deciding when they sharpen a view and when they ruin it.</p>
+    </div>
+
+    <!-- Section 1 -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>What an Option Actually Is</h2>
+      <p>Futures move one-for-one with price. An option breaks linearity by adding choice: a call gives the right to buy at a strike; a put gives the right to sell, with zero obligation to exercise.</p>
+      <p>The buyer pays premium to transfer tail risk and buy convexity, time, and vol sensitivity. The seller collects premium to take that obligation on. Every option trade sits on one side of that negotiation.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Payoff comparison between linear futures and long call option">
+          <!-- Axes -->
+          <line x1="70" y1="130" x2="710" y2="130" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="5 4" />
+          <line x1="390" y1="24" x2="390" y2="202" stroke="#9CA3AF" stroke-width="1.5" />
+          <!-- Futures linear line -->
+          <line x1="120" y1="194" x2="660" y2="48" stroke="#1E3A5F" stroke-width="2.5" stroke-dasharray="7 5" />
+          <!-- Long call payoff -->
+          <polyline points="120,164 390,164 660,36" fill="none" stroke="#166534" stroke-width="3.5" />
+          <!-- Labels -->
+          <text x="585" y="42" font-size="13" font-weight="700" fill="#1E3A5F">Futures (Linear)</text>
+          <text x="550" y="106" font-size="13" font-weight="700" fill="#166534">Long Call (Convex)</text>
+          <text x="200" y="184" font-size="12" fill="#991B1B">Capped loss = premium</text>
+          <text x="398" y="146" font-size="12" fill="#4B5563">Strike K</text>
+          <text x="650" y="148" font-size="12" fill="#4B5563">Spot S</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>The Vocabulary of Risk: The Greeks</h2>
+      <p>Premium alone hides what a book actually owns. The Greeks break an option position into live sensitivities for hedging and sizing.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Delta</h4>
+          <p>Directional sensitivity to spot. A 0.30-delta call acts like 30% of a future and roughly tracks finish-in-the-money odds.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Gamma</h4>
+          <p>Rate of change of delta. Long gamma speeds up gains on good moves and slows losses on bad ones.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Theta</h4>
+          <p>Daily time decay. Long gamma bleeds theta each day; short gamma collects it until a violent move hits.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Vega</h4>
+          <p>Sensitivity to implied volatility. Lets you trade expected turbulence independent of spot direction.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>Options as Risk-Shaping Structures</h2>
+      <p>Single legs are only one starting point. Desks stack calls and puts to place max loss, breakeven, and vol exposure where the thesis needs them.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Payoff Structures</div>
+        <div class="tabs" id="structTabs" role="tablist">
+          <button class="tab-btn active" data-st="vertical" type="button">Vertical Spread</button>
+          <button class="tab-btn" data-st="straddle" type="button">Straddle / Strangle</button>
+          <button class="tab-btn" data-st="butterfly" type="button">Butterfly / Condor</button>
+        </div>
+        <div class="tab-panel" id="structPanel"></div>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>Physical Optionality</h2>
+      <p>Real assets carry embedded options inside contracts and operations. Desks that run the plumbing monetize them; spreadsheets often miss them.</p>
+      <table>
+        <thead>
+          <tr><th>Mechanism</th><th>Embedded Option</th><th>Desk Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Storage &amp; Cavern Discretion</strong></td><td>Inject/withdraw timing</td><td>Captures spreads between prompt and forward curves.</td></tr>
+          <tr><td><strong>Refinery Slate Switching</strong></td><td>Crude-grade flexibility</td><td>Acts like a spread option when heavy/light diffs move.</td></tr>
+          <tr><td><strong>Op-Tol Volume Clauses</strong></td><td>±5% lift tolerance</td><td>Pulls max volume on spikes, min volume on dips.</td></tr>
+          <tr><td><strong>Port / Location Optionality</strong></td><td>Multi-hub delivery rights</td><td>Routes cargoes to the strongest netback at execution.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Section 05</div>
+      <h2>The Holy Grail: Gamma Scalping</h2>
+      <p>Gamma scalping turns convexity into cashflow by delta-hedging as spot moves. It is not free money: you pay daily theta rent and need steady execution through sharp swings.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Delta-Hedge Mechanics</div>
+        <div class="tabs" id="gammaTabs" role="tablist">
+          <button class="tab-btn active" data-gm="long" type="button">Long Gamma (Sell High / Buy Low)</button>
+          <button class="tab-btn" data-gm="short" type="button">Short Gamma (Buy High / Sell Low)</button>
+        </div>
+        <div class="tab-panel" id="gammaPanel"></div>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Section 06</div>
+      <h2>Matching Structure to View</h2>
+      <p>Ask four questions before picking a leg: direction, path volatility, required timing, and cost of being early. Wrong structure breaks a right view.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: View-to-Structure Selector</div>
+        <div class="align-grid" id="viewGrid">
+          <button class="align-opt" data-vw="grind" type="button">Slow grind higher</button>
+          <button class="align-opt" data-vw="explosive" type="button">Explosive upside, unclear timing</button>
+          <button class="align-opt" data-vw="fear" type="button">Crash fear overpriced</button>
+          <button class="align-opt" data-vw="stagnation" type="button">Weeks of stagnation</button>
+        </div>
+        <div class="status-banner status-dir" id="viewOut">Select a market view to see the matching structure.</div>
+      </div>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="card" id="sec7">
+      <div class="sec-num">Section 07</div>
+      <h2>Module Outcome</h2>
+      <p>Options are engineering tools for risk, not side bets. Read Greeks as live exposures, track embedded physical optionality, respect theta rent in gamma scalping, and fit structure to horizon and volatility.</p>
+    </section>
+
+    <!-- Quiz -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // Text-size toggle (module_f_font_size)
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_f_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_f_font_size') || '18');
+
+      // Responsive sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // Progress checkboxes (module_f_chk_f1 .. f8)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_f_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_f_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // Section 3: Payoff structure tabs
+      var structInfo = {
+        vertical: {
+          title: 'Vertical Spread',
+          body: 'Caps upside in exchange for lower upfront premium and reduced theta bleed on directional views.'
+        },
+        straddle: {
+          title: 'Straddle / Strangle',
+          body: 'Targets large moves in either direction; requires realized volatility to outpace implied cost.'
+        },
+        butterfly: {
+          title: 'Butterfly / Condor',
+          body: 'Harvests theta around a pinned range while wing legs cap tail exposure.'
+        }
+      };
+      var structPanel = document.getElementById('structPanel');
+      var structBtns = document.querySelectorAll('#structTabs .tab-btn');
+      function showStruct(key) {
+        var item = structInfo[key] || structInfo.vertical;
+        if (structPanel) {
+          structPanel.innerHTML = '<strong>' + item.title + '</strong><p style="margin:6px 0 0;">' + item.body + '</p>';
+        }
+        structBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-st') === key);
+        });
+      }
+      structBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showStruct(btn.getAttribute('data-st'));
+        });
+      });
+      showStruct('vertical');
+
+      // Section 5: Gamma scalping toggle
+      var gammaInfo = {
+        long: {
+          title: 'Long Gamma Mechanics',
+          hedge: 'Rally: delta rises -> sell futures to re-hedge. Drop: delta falls -> buy futures to re-hedge.',
+          drag: 'Daily Theta Drag: negative. Swings must beat time decay and execution costs.'
+        },
+        short: {
+          title: 'Short Gamma Mechanics',
+          hedge: 'Rally: delta drops -> buy futures to re-hedge. Drop: delta rises -> sell futures to re-hedge.',
+          drag: 'Daily Theta Drag: positive. Small carry accrues until a gap move forces costly chasing.'
+        }
+      };
+      var gammaPanel = document.getElementById('gammaPanel');
+      var gammaBtns = document.querySelectorAll('#gammaTabs .tab-btn');
+      function showGamma(key) {
+        var item = gammaInfo[key] || gammaInfo.long;
+        if (gammaPanel) {
+          gammaPanel.innerHTML =
+            '<strong>' + item.title + '</strong>' +
+            '<div class="mech-row">' +
+              '<div class="mech-card"><h4>Re-Hedge Loop</h4><p>' + item.hedge + '</p></div>' +
+              '<div class="mech-card"><h4>Carry Profile</h4><p>' + item.drag + '</p></div>' +
+            '</div>';
+        }
+        gammaBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-gm') === key);
+        });
+      }
+      gammaBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showGamma(btn.getAttribute('data-gm'));
+        });
+      });
+      showGamma('long');
+
+      // Section 6: View-to-structure selector
+      var viewOut = document.getElementById('viewOut');
+      var viewOpts = document.querySelectorAll('#viewGrid .align-opt');
+      var viewMsgs = {
+        grind: ['status-rv', 'Call spreads or put sales: limits decay when spot grinds slowly.'],
+        explosive: ['status-dir', 'Long-dated calls: buys runway and convexity when timing is loose.'],
+        fear: ['status-warn', 'Cash-secured or structured put sales: harvests rich vol if the crash misses.'],
+        stagnation: ['status-dir', 'Defined-risk short-vol structures: collects carry with capped tail loss.']
+      };
+      viewOpts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          viewOpts.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var entry = viewMsgs[btn.getAttribute('data-vw')];
+          if (entry && viewOut) {
+            viewOut.className = 'status-banner ' + entry[0];
+            viewOut.textContent = entry[1];
+          }
+        });
+      });
+
+      // Mastery Check (4 questions)
+      var questions = [
+        {
+          q: '1. What does an option buyer actually pay premium to acquire?',
+          opts: [
+            'Convexity, time, and volatility sensitivity with defined downside.',
+            'Guaranteed immunity from every market gap.',
+            'Zero sensitivity to spot price.'
+          ],
+          ans: 0,
+          exp: 'Options reshape payoff curves rather than matching futures tick-for-tick.'
+        },
+        {
+          q: '2. Which Greek measures the daily cost of holding long gamma?',
+          opts: ['Vega.', 'Theta.', 'Delta.'],
+          ans: 1,
+          exp: 'Theta reflects time decay paid by convexity buyers.'
+        },
+        {
+          q: '3. How does a delta-hedged long-gamma book trade during swings?',
+          opts: [
+            'Buys highs and sells lows.',
+            'Sells highs and buys lows as delta shifts.',
+            'Never trades futures after entry.'
+          ],
+          ans: 1,
+          exp: 'Re-hedging rising and falling delta harvests oscillations.'
+        },
+        {
+          q: '4. What is an Op-Tol clause in a physical supply contract?',
+          opts: [
+            'An embedded volume-tolerance option around contracted liftings.',
+            'A fixed margin call on futures.',
+            'A ban on port switching.'
+          ],
+          ans: 0,
+          exp: 'Volume tolerance gives the holder discretion over actual quantity taken.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

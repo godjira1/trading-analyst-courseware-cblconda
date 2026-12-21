@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module E: Directional and Spread Strategies</title>
+  <style>
+    /* Design tokens and blueprint grid surface */
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Fixed top navigation bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Collapsible left sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Primary courseware column */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 900px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 36px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    p { margin: 0 0 16px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+    .sec-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.94rem; }
+
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; }
+
+    .svg-wrap {
+      margin: 22px 0;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 560px; }
+
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 1rem; margin: 0 0 12px; color: var(--ink); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 18px;
+    }
+
+    .align-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .align-opt {
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 600;
+      text-align: left;
+      color: var(--ink);
+    }
+    .align-opt.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .status-dir { background: var(--accent-soft); color: var(--accent); border-color: #93C5FD; }
+    .status-rv { background: var(--ok-bg); color: var(--ok); border-color: #86EFAC; }
+    .status-bad { background: var(--bad-bg); color: var(--bad); border-color: #FCA5A5; }
+
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Analyst Module E — Directional &amp; Spreads</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 7</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="e1" /><a href="#sec1">1. Purpose of Structure</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="e2" /><a href="#sec2">2. Directional Trading</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="e3" /><a href="#sec3">3. Spread Trading</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="e4" /><a href="#sec4">4. Hidden Risks of Spreads</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="e5" /><a href="#sec5">5. Choosing the Expression</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="e6" /><a href="#sec6">6. Module Outcome</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="e7" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Analyst Module E — Part 1</div>
+      <h1>Directional and Spread Strategies</h1>
+      <p>Picking a view is only half the work. The structure you put on decides which risks stay on the book and which ones get cut out. Desks separate expression into two main buckets: outright directional trades and spreads, each built around a different kind of edge.</p>
+    </div>
+
+    <!-- Section 1: Purpose of Structure -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>The Purpose of Structure</h2>
+      <p>Structure deletes risk. Outright directional exposure ties you to the full tape: macro flows, index rolls, cross-asset contagion, rates, weather, geopolitics. A spread strips out common legs to isolate a narrower slice, like a June/December calendar spread dropping currency and OPEC headlines to focus on prompt tightness against forward supply.</p>
+      <p>Cut the risks where you have no edge so capital stays concentrated where you do.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison between Directional and Spread / RV exposure">
+          <rect x="20" y="22" width="340" height="106" rx="8" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="1.5" />
+          <text x="190" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A5F">Directional (Full Ocean)</text>
+          <text x="190" y="82" text-anchor="middle" font-size="14" fill="#111827">Macro, policy, flows, vol, geopolitics</text>
+          <text x="190" y="106" text-anchor="middle" font-size="13" fill="#4B5563">Everything that hits the asset hits you</text>
+
+          <rect x="400" y="22" width="340" height="106" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.5" />
+          <text x="570" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#166534">Spread / RV (Isolated Current)</text>
+          <text x="570" y="82" text-anchor="middle" font-size="14" fill="#111827">Time, grade, hub, or refining margin</text>
+          <text x="570" y="106" text-anchor="middle" font-size="13" fill="#4B5563">Deletes shared beta; keeps specific plumbing</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 2: Directional Trading -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>Directional Trading</h2>
+      <p>Directional trades are delta-one bets on flat price. Nothing is hedged, so every tick of noise and regime shift flows straight into P&amp;L. Upside can run hard in clean trends, and losses hit fast and loud when the tape turns.</p>
+      <p>They fit macro, policy, thematic, and positioning edges when one driver dominates. Flat price often decouples from near-term physical balances for long stretches, which is where macro noise chews up directional books.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Momentum / Trend-Following</h4>
+          <p>Rides persistence. Breaks down in choppy, mean-reverting ranges.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Mean Reversion</h4>
+          <p>Fades stretches from value. Gets run over in one-way trends.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Catalyst Trades</h4>
+          <p>Positioned into earnings, crop reports, CPI, or central bank prints. Fails when reaction functions flip.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Thematic Macro</h4>
+          <p>Expresses broad regimes like reflation or stagflation. High variance when narratives rotate.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Spread Trading -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>Spread Trading</h2>
+      <p>A spread pairs a long and a short to cut out shared drivers and trade a specific structural mismatch. Physical and industrial desks lean on spreads because they anchor directly to storage, processing capacity, freight, seasonality, and contract rules.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Spread Archetypes</div>
+        <div class="tabs" id="spreadTabs" role="tablist">
+          <button class="tab-btn active" data-sp="calendar" type="button">Calendar</button>
+          <button class="tab-btn" data-sp="quality" type="button">Quality / Grade</button>
+          <button class="tab-btn" data-sp="location" type="button">Location</button>
+          <button class="tab-btn" data-sp="cross" type="button">Cross-Asset RV</button>
+        </div>
+        <div class="tab-panel" id="spreadPanel"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Hidden Risks of Spreads -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>The Hidden Risks of Spreads</h2>
+      <p>Lower day-to-day vol makes spreads look safe on paper. In practice, they swap flat-price noise for sharper structural hazards that can blow past a directional drawdown when relationships snap.</p>
+      <table>
+        <thead>
+          <tr><th>Risk</th><th>How It Hits</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Correlation Risk</strong></td><td>Shared drivers split in a crisis; longs sell off faster than shorts, and the hedge disappears on both legs.</td></tr>
+          <tr><td><strong>Legging Risk</strong></td><td>Two legs rarely fill at the exact same instant; slippage on the second leg can wipe out the edge before the trade is on.</td></tr>
+          <tr><td><strong>Liquidity Mismatch</strong></td><td>Pairing liquid futures with illiquid OTC or physical legs leaves half the book tradable and half locked during stress.</td></tr>
+          <tr><td><strong>Structural Dislocations</strong></td><td>Delivery squeezes, queue delays, pipeline outages, or spec changes distort basis regardless of the macro thesis.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 5: Choosing the Expression -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Section 05</div>
+      <h2>Choosing the Expression</h2>
+      <p>Match the structure to the dominant driver. Broad drivers belong in outrights; micro, physical, or curve drivers belong in spreads. Two mismatches ruin edge: putting a spread on a flat-price call (diluting P&amp;L and fighting noise you want to own), and putting a directional on a structural call (letting macro swings swamp the signal).</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Driver-to-Structure Check</div>
+        <div class="align-grid" id="alignGrid">
+          <button class="align-opt" data-res="dir" type="button">Central bank rate shock</button>
+          <button class="align-opt" data-res="rv" type="button">Refinery maintenance &amp; cracks</button>
+          <button class="align-opt" data-res="bad1" type="button">Spread on a global risk-on call</button>
+          <button class="align-opt" data-res="bad2" type="button">Outright on a pipeline bottleneck</button>
+        </div>
+        <div class="status-banner status-dir" id="alignOut">Pick a scenario to check structural alignment.</div>
+      </div>
+    </section>
+
+    <!-- Section 6: Module Outcome -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Section 06</div>
+      <h2>Module Outcome</h2>
+      <p>Structure is a risk-shaping tool, not a personality label. Directionals carry clean upside with heavy macro noise; spreads isolate plumbing while introducing correlation, legging, liquidity, and basis traps. Align the structure to the driver before putting size on.</p>
+    </section>
+
+    <!-- Mastery Check -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe localStorage helpers for restricted or sandboxed frames
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (err) { return null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (err) {}
+      }
+
+      // Font-size toggle (18px / 20px / 22px)
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-size') === valid);
+        });
+        writeStorage('module_e_font_size', valid);
+      }
+      fontBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFont(btn.getAttribute('data-size'));
+        });
+      });
+      applyFont(readStorage('module_e_font_size') || '18');
+
+      // Responsive sidebar drawer
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // Progress checkboxes (module_e_chk_e1 .. e7)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done += 1;
+          writeStorage('module_e_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        cb.checked = readStorage('module_e_chk_' + cb.getAttribute('data-check')) === '1';
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // Spread Archetypes tabs
+      var spreadInfo = {
+        calendar: {
+          title: 'Calendar Spreads',
+          body: 'Long near, short far. Trades storage economics, prompt tightness, and roll curve shape.'
+        },
+        quality: {
+          title: 'Quality / Grade Spreads',
+          body: 'Long high grade, short low grade. Expresses refinery slate preferences, input limits, or metallurgical diffs.'
+        },
+        location: {
+          title: 'Location Spreads',
+          body: 'Long one hub, short another. Captures freight, pipeline capacity, congestion, and regional balances.'
+        },
+        cross: {
+          title: 'Cross-Asset Spreads (Macro RV)',
+          body: 'Examples: Nasdaq vs. Russell, Gold vs. Silver. Targets leadership shifts, factor rotations, or monetary regimes.'
+        }
+      };
+      var spreadPanel = document.getElementById('spreadPanel');
+      var spreadBtns = document.querySelectorAll('#spreadTabs .tab-btn');
+      function showSpread(key) {
+        var item = spreadInfo[key] || spreadInfo.calendar;
+        if (spreadPanel) {
+          spreadPanel.innerHTML = '<strong>' + item.title + '</strong><p style="margin:6px 0 0;">' + item.body + '</p>';
+        }
+        spreadBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-sp') === key);
+        });
+      }
+      spreadBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showSpread(btn.getAttribute('data-sp'));
+        });
+      });
+      showSpread('calendar');
+
+      // Driver-to-Structure alignment check
+      var alignOut = document.getElementById('alignOut');
+      var alignOpts = document.querySelectorAll('.align-opt');
+      var alignMsgs = {
+        dir: ['status-dir', 'Aligned: Outright directional. Broad policy moves hit the whole curve; a spread just adds friction.'],
+        rv: ['status-rv', 'Aligned: Spread / RV. Margin and crack tension stays isolated without forcing a flat-price call.'],
+        bad1: ['status-bad', 'Mismatch: Spread on a directional call mutes payoff and forces you to hedge noise you wanted to own.'],
+        bad2: ['status-bad', 'Mismatch: Outright on a local bottleneck lets flat-price and macro swings drown out the basis signal.']
+      };
+      alignOpts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          alignOpts.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var entry = alignMsgs[btn.getAttribute('data-res')];
+          if (entry && alignOut) {
+            alignOut.className = 'status-banner ' + entry[0];
+            alignOut.textContent = entry[1];
+          }
+        });
+      });
+
+      // 3-question Mastery Check
+      var questions = [
+        {
+          q: '1. What is the cleanest way to describe a spread structure?',
+          opts: [
+            'Deleting shared risks to isolate a specific driver.',
+            'Eliminating all market risk.',
+            'A lower-leverage substitute for stops.'
+          ],
+          ans: 0,
+          exp: 'Spreads strip out common exposure so you can focus on time, grade, hub, or margin.'
+        },
+        {
+          q: '2. Which spread risk happens when one leg is liquid futures and the other is illiquid physical or OTC?',
+          opts: [
+            'Legging risk.',
+            'Liquidity mismatch.',
+            'Mean reversion risk.'
+          ],
+          ans: 1,
+          exp: 'During stress, one side can unwind while the other stays locked.'
+        },
+        {
+          q: '3. What is the mismatch when you express a local pipeline bottleneck with an outright future?',
+          opts: [
+            'Too little delta.',
+            'Macro and flat-price noise swamp the structural signal.',
+            'Zero roll yield.'
+          ],
+          ans: 1,
+          exp: 'Specific plumbing drivers belong in spreads, not flat-price exposure.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
