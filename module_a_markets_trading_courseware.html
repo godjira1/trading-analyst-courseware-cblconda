@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module A: Markets &amp; Trading — Analyst Desk Manual</title>
+  <style>
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --ink-muted: #374151;
+      --ink-subtle: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --blue-dark: #1E3A8A;
+      --emerald: #047857;
+      --emerald-soft: #ECFDF5;
+      --emerald-dark: #064E3B;
+      --burgundy: #9F1239;
+      --burgundy-soft: #FFF1F2;
+      --burgundy-dark: #881337;
+      --sidebar-w: 340px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius: 10px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 19px; /* Default highly legible base */
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Subtle Architectural Grid */
+    .grid-bg {
+      background-color: var(--surface);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: var(--sidebar-w);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-header {
+      padding: 22px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    .sidebar-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.85rem;
+      color: var(--ink-subtle);
+      margin-top: 3px;
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #E5E7EB;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--emerald);
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover { background: #F3F4F6; }
+
+    .nav-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .nav-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #E5E7EB;
+      color: var(--ink);
+    }
+
+    .nav-btn.active .nav-num {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.done:not(.active) .nav-num {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border: 1px solid #6EE7B7;
+    }
+
+    .nav-text { min-width: 0; flex: 1; }
+
+    .nav-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .nav-sub {
+      font-size: 0.76rem;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .nav-btn.active .nav-sub { color: #D1D5DB; }
+
+    .sidebar-legend {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .legend-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* Mobile backdrop */
+    #backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.5);
+      z-index: 35;
+    }
+
+    /* Main Content Wrapper */
+    #main-wrap {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      min-height: 66px;
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .breadcrumb {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb span {
+      color: var(--ink-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* Font Size Toggle */
+    .font-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .font-btn {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .font-btn:last-child { border-right: none; }
+    .font-btn:hover { background: #F3F4F6; color: var(--ink); }
+    .font-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: #F3F4F6; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #1F2937; }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border-color: #34D399;
+    }
+
+    .btn-emerald:hover:not(:disabled) { background: #D1FAE5; }
+
+    /* Reading Area */
+    main {
+      padding: 40px 32px 72px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .section-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sec-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 5px;
+      margin-bottom: 12px;
+    }
+
+    .kicker-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid #6EE7B7; }
+    .kicker-blue { background: var(--blue-soft); color: var(--blue-dark); border: 1px solid #93C5FD; }
+    .kicker-burgundy { background: var(--burgundy-soft); color: var(--burgundy-dark); border: 1px solid #FDA4AF; }
+    .kicker-dark { background: var(--ink); color: #fff; }
+
+    h1 {
+      font-size: 2rem; /* ~38px at 19px base */
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      margin-top: 14px;
+      line-height: 1.7;
+    }
+
+    h2 {
+      font-size: 1.48rem; /* ~28px at 19px base */
+      font-weight: 800;
+      margin: 34px 0 16px;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      font-size: 1.16rem; /* ~22px at 19px base */
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    p {
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 1.35rem;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .card p:last-child { margin-bottom: 0; }
+
+    .card-emerald { border-left: 5px solid var(--emerald); }
+    .card-blue { border-left: 5px solid var(--blue); }
+    .card-burgundy { border-left: 5px solid var(--burgundy); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .badge-mono {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 9px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+
+    .b-emerald { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .b-blue { background: var(--blue-soft); color: var(--blue-dark); }
+    .b-burgundy { background: var(--burgundy-soft); color: var(--burgundy-dark); }
+    .b-slate { background: #E5E7EB; color: var(--ink); }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Figure / Diagram Box */
+    .figure {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin: 26px 0;
+    }
+
+    .fig-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .fig-num {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-subtle);
+    }
+
+    .fig-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .figure svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Callout Rule Banner */
+    .rule-banner {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      margin: 24px 0;
+    }
+
+    .rule-banner .rule-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9CA3AF;
+      margin-bottom: 8px;
+    }
+
+    .rule-banner p {
+      color: #FFFFFF;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.48;
+    }
+
+    /* Red Flags Box */
+    .red-flags {
+      background: var(--burgundy-soft);
+      border: 1px solid #FDA4AF;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 26px 0;
+    }
+
+    .red-flags h3 {
+      color: var(--burgundy-dark);
+      margin-bottom: 14px;
+    }
+
+    .flag-item {
+      background: var(--surface);
+      border: 1px solid #FECDD3;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .flag-item strong {
+      font-size: 0.95rem;
+      color: var(--burgundy-dark);
+      display: block;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .flag-item span {
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.55;
+      display: block;
+    }
+
+    /* Interactive Switchers */
+    .switcher-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 26px 0;
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { background: #F3F4F6; }
+
+    .tab-btn.active-emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .tab-btn.active-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .tab-btn.active-burgundy { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+
+    .switcher-output {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+    }
+
+    .output-label {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      margin-bottom: 6px;
+    }
+
+    .output-val {
+      font-size: 0.94rem;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      margin: 22px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    th {
+      background: #F3F4F6;
+      border-bottom: 2px solid var(--border-strong);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Accordion Steps */
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .step-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .step-trigger:hover { background: #F9FAFB; }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      margin-right: 12px;
+      color: var(--blue);
+    }
+
+    .step-body {
+      padding: 0 20px 18px;
+      font-size: 0.96rem;
+      color: var(--ink);
+      line-height: 1.65;
+      display: none;
+    }
+
+    .step-item.open .step-body { display: block; }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .quiz-q {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      margin-bottom: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      color: var(--ink);
+      cursor: pointer;
+      line-height: 1.45;
+      transition: background 0.12s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) { background: #E5E7EB; }
+
+    .quiz-opt.correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-dark);
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--burgundy-soft);
+      border-color: var(--burgundy);
+      color: var(--burgundy-dark);
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .fb-ok { color: var(--emerald-dark); }
+    .fb-bad { color: var(--burgundy-dark); }
+
+    /* Section Footer */
+    .sec-footer {
+      margin-top: 38px;
+      padding-top: 22px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.open { transform: translateX(0); }
+      #backdrop.open { display: block; }
+      #main-wrap { margin-left: 0; }
+      .menu-toggle { display: inline-block; }
+      .topbar { padding: 10px 16px; }
+      main { padding: 26px 18px 56px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      #sidebar, .topbar, .sec-footer, #backdrop { display: none !important; }
+      #main-wrap { margin-left: 0 !important; }
+      .section-panel { display: block !important; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="backdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- Left Persistent Sidebar -->
+  <aside id="sidebar">
+    <div class="sidebar-header grid-bg">
+      <div class="module-tag">Analyst Module A</div>
+      <div class="sidebar-title">Markets &amp; Trading</div>
+      <div class="sidebar-subtitle">Internal Desk Reference</div>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Progress</span>
+          <span id="progress-text">0 / 7 done</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+
+    <div class="sidebar-legend">
+      <div class="legend-title">Color Key</div>
+      <div class="legend-row">
+        <span class="dot" style="background: var(--emerald);"></span>
+        <span>Naturals / Physical / Early Stage</span>
+      </div>
+      <div class="legend-row">
+        <span class="dot" style="background: var(--blue);"></span>
+        <span>Intermediaries / MM / Growth / Futures</span>
+      </div>
+      <div class="legend-row">
+        <span class="dot" style="background: var(--burgundy);"></span>
+        <span>Asset Mgrs / Passive / Mature / Options</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div id="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Open Menu">☰</button>
+        <div class="breadcrumb" id="breadcrumb"><span>01</span>Who Makes the Market</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="font-toggle" role="group" aria-label="Text size">
+          <button class="font-btn" data-size="18" onclick="setFontSize(18)">A</button>
+          <button class="font-btn active" data-size="20" onclick="setFontSize(20)">A+</button>
+          <button class="font-btn" data-size="22" onclick="setFontSize(22)">A++</button>
+        </div>
+        <button class="btn" id="btn-prev" onclick="prevSection()">← Prev</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextSection()">Next →</button>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================================ -->
+      <!-- MODULE 1: WHO MAKES THE MARKET -->
+      <!-- ============================================================ -->
+      <section class="section-panel active" id="panel-m1">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-emerald">Module 01</div>
+          <h1>Who Makes the Market</h1>
+          <p class="lead">
+            Every print on your screen comes from someone executing a job: hedging a physical book, buying immediacy, rolling a hedge, rebalancing an index, clearing a regulatory deadline, or taking a view. Read the incentives behind the flow first. The chart sits downstream of those incentives.
+          </p>
+        </div>
+
+        <!-- Figure 1.1: Participant Layers -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 1.1</span>
+            <span class="fig-title">Market Participant Layers</span>
+          </div>
+          <svg viewBox="0 0 760 310" role="img" aria-label="Concentric layers of market participants">
+            <circle cx="195" cy="155" r="136" fill="#FFF1F2" stroke="#9F1239" stroke-width="2.5" />
+            <circle cx="195" cy="155" r="92" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5" />
+            <circle cx="195" cy="155" r="50" fill="#ECFDF5" stroke="#047857" stroke-width="2.5" />
+            <text x="195" y="151" text-anchor="middle" font-size="14" font-weight="800" fill="#064E3B">NATURALS</text>
+            <text x="195" y="170" text-anchor="middle" font-size="12" font-family="monospace" fill="#047857">Real Flow</text>
+
+            <line x1="312" y1="68" x2="365" y2="68" stroke="#9F1239" stroke-width="2" />
+            <circle cx="312" cy="68" r="4" fill="#9F1239" />
+            <text x="376" y="60" font-size="16" font-weight="700" fill="#881337">Asset Managers &amp; Passive</text>
+            <text x="376" y="81" font-size="14.5" fill="#1F2937">Macro tilts, ETF &amp; index rules.</text>
+            <text x="376" y="100" font-size="14.5" fill="#1F2937">Slow trends or calendar drift.</text>
+
+            <line x1="286" y1="155" x2="365" y2="155" stroke="#1D4ED8" stroke-width="2" />
+            <circle cx="286" cy="155" r="4" fill="#1D4ED8" />
+            <text x="376" y="148" font-size="16" font-weight="700" fill="#1E3A8A">Intermediaries, MM &amp; Merchants</text>
+            <text x="376" y="169" font-size="14.5" fill="#1F2937">Balance sheets, bid-ask quotes,</text>
+            <text x="376" y="188" font-size="14.5" fill="#1F2937">tankage, pipelines, and freight.</text>
+
+            <line x1="242" y1="184" x2="365" y2="242" stroke="#047857" stroke-width="2" />
+            <circle cx="242" cy="184" r="4" fill="#047857" />
+            <text x="376" y="236" font-size="16" font-weight="700" fill="#064E3B">Naturals (Core Layer)</text>
+            <text x="376" y="257" font-size="14.5" fill="#1F2937">Airlines, refiners, miners, corporates.</text>
+            <text x="376" y="276" font-size="14.5" fill="#1F2937">Hedge because operations force them to.</text>
+          </svg>
+        </div>
+
+        <h2>Who Sits in the Market</h2>
+
+        <div class="card card-emerald">
+          <div class="card-head">
+            <h3>1. Naturals</h3>
+            <span class="badge-mono b-emerald">Seasonal / Cyclical</span>
+          </div>
+          <p>Commercial firms carrying risk from real operations: airlines buying jet fuel, refiners processing crude, miners selling forward output, corporates hedging FX. They hedge on procurement schedules and regulatory deadlines, often at bad prices. That forced timing produces recurring flow patterns across seasons and inventory cycles.</p>
+        </div>
+
+        <div class="card card-blue">
+          <div class="card-head">
+            <h3>2. Financial Intermediaries</h3>
+            <span class="badge-mono b-blue">Continuous</span>
+          </div>
+          <p>Banks, prime brokers, and clearinghouses supplying leverage, custody, margining, and operational plumbing. They facilitate flow rather than take big directional bets. When funding costs jump, balance sheets tighten, or capital rules bite, liquidity disappears fast.</p>
+        </div>
+
+        <div class="card card-blue">
+          <div class="card-head">
+            <h3>3. Market Makers &amp; Short-Horizon Prop</h3>
+            <span class="badge-mono b-blue">Seconds / Minutes</span>
+          </div>
+          <p>Liquidity providers standing on both sides of the book. They manage inventory, microstructure signals, and the bid-ask spread over seconds or minutes. In quiet regimes they anchor price discovery. When volatility spikes, they cut risk limits and widen quotes—leaving sudden air pockets right when other books need to exit.</p>
+        </div>
+
+        <div class="card card-blue">
+          <div class="card-head">
+            <h3>4. Merchants</h3>
+            <span class="badge-mono b-blue">Medium-Term</span>
+          </div>
+          <p>Refiners, crushers, shippers, and storage operators bridging physical cargo and paper contracts. They make money transforming assets across form, location, or time. Full tanks widen time spreads; pipeline outages distort regional basis; refinery turnarounds move crack spreads.</p>
+        </div>
+
+        <div class="card card-burgundy">
+          <div class="card-head">
+            <h3>5. Asset Managers &amp; Hedge Funds</h3>
+            <span class="badge-mono b-burgundy">Multi-Week / Month</span>
+          </div>
+          <p>Discretionary and macro allocators sizing books off valuation frameworks, factor rotations, macro themes, and risk budgets. Their orders move slowly and persist for weeks or months, driving sustained directional trends simply through capital reallocation.</p>
+        </div>
+
+        <div class="card card-burgundy">
+          <div class="card-head">
+            <h3>6. Passive Vehicles</h3>
+            <span class="badge-mono b-burgundy">Mechanical Schedules</span>
+          </div>
+          <p>Index funds, ETFs, and systematic rebalancers running strictly off coded schedules. They execute index reconstitutions, monthly commodity rolls, vol-targeting cuts, and calendar rebalances without reading news. Know their dates so intraday and month-end drift stops surprising you.</p>
+        </div>
+
+        <!-- Interactive Regime Explorer -->
+        <div class="switcher-box">
+          <span class="badge-mono b-blue">Interactive Explorer</span>
+          <h3 style="margin-top: 8px;">Who Is Driving Price?</h3>
+          <p style="font-size: 0.92rem; color: var(--ink-subtle); margin-bottom: 6px;">Select the dominant participant to see how price behaves and what works.</p>
+          <div class="tab-row" id="regime-tabs">
+            <button class="tab-btn active-emerald" data-regime="naturals" onclick="setRegime('naturals')">Naturals</button>
+            <button class="tab-btn" data-regime="mm" onclick="setRegime('mm')">Market Makers</button>
+            <button class="tab-btn" data-regime="am" onclick="setRegime('am')">Asset Managers</button>
+            <button class="tab-btn" data-regime="passive" onclick="setRegime('passive')">Passive Vehicles</button>
+          </div>
+          <div class="switcher-output grid-3" id="regime-output" style="margin-bottom: 0;"></div>
+        </div>
+
+        <!-- Figure 1.2: Liquidity Air-Pocket -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 1.2</span>
+            <span class="fig-title">The Liquidity Air Pocket</span>
+          </div>
+          <svg viewBox="0 0 760 215" role="img" aria-label="Liquidity air pocket curve">
+            <line x1="32" y1="108" x2="728" y2="108" stroke="#6B7280" stroke-width="1.5" />
+            <line x1="32" y1="108" x2="365" y2="108" stroke="#1D4ED8" stroke-width="7" stroke-linecap="round" />
+            <text x="198" y="82" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A8A">Normal Depth</text>
+            <text x="198" y="136" text-anchor="middle" font-size="14" fill="#374151">Tight spreads, steady bids</text>
+
+            <line x1="365" y1="30" x2="365" y2="188" stroke="#9F1239" stroke-width="2.5" stroke-dasharray="6 4" />
+            <text x="365" y="20" text-anchor="middle" font-size="14.5" font-weight="700" fill="#9F1239">Volatility Trigger</text>
+
+            <path d="M 365 108 Q 460 92 580 34" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-dasharray="7 4" />
+            <path d="M 365 108 Q 470 96 690 72" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-dasharray="7 4" />
+            <path d="M 365 108 Q 460 132 660 174" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-dasharray="7 4" />
+
+            <rect x="425" y="118" width="295" height="62" rx="7" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.5" />
+            <text x="442" y="144" font-size="15.5" font-weight="700" fill="#111827">Air Pocket</text>
+            <text x="442" y="167" font-size="14" fill="#374151">Dealers cut size when exits spike.</text>
+          </svg>
+        </div>
+
+        <!-- Red Flags -->
+        <div class="red-flags">
+          <h3>4 Common Misreads</h3>
+          <div class="grid-2" style="margin-bottom: 0;">
+            <div class="flag-item">
+              <strong>1. Thinking markets are purely random</strong>
+              <span>Wipes out commercial hedging cycles, seasonality, index rolls, and balance-sheet constraints from your lens.</span>
+            </div>
+            <div class="flag-item">
+              <strong>2. Stop-hunting paranoia</strong>
+              <span>Assuming someone targets your stops personally. The tape has flows and forced limits, never personal intent.</span>
+            </div>
+            <div class="flag-item">
+              <strong>3. Ignoring who drives the tape</strong>
+              <span>Without tracking which participant holds control right now, you misread every move.</span>
+            </div>
+            <div class="flag-item">
+              <strong>4. Calling mechanical flow manipulation</strong>
+              <span>Labeling month-end rebalances or dealer gamma hedges a conspiracy shows you missed the plumbing.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-m1" onclick="toggleDone('m1')">Mark Module 1 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Module 2: How Traders Make Money →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- MODULE 2: HOW TRADERS MAKE MONEY -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-m2">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-blue">Module 02</div>
+          <h1>How Traders Make Money</h1>
+          <p class="lead">
+            Trading P&amp;L pays you for doing a job another participant values. Every profitable desk maps back to one or more of six economic functions.
+          </p>
+        </div>
+
+        <div class="rule-banner">
+          <div class="rule-kicker">The Function Rule</div>
+          <p>Name the economic function paying you in a trade. If you cannot name it, you are paying someone else.</p>
+        </div>
+
+        <!-- Figure 2.1: 6 Economic Functions Matrix -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 2.1</span>
+            <span class="fig-title">Six Economic Functions Matrix</span>
+          </div>
+          <svg viewBox="0 0 760 250" role="img" aria-label="Six economic functions matrix">
+            <rect x="12" y="14" width="234" height="104" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+            <text x="26" y="40" font-family="monospace" font-size="13" font-weight="700" fill="#1D4ED8">01. TOLL GATING</text>
+            <text x="26" y="66" font-size="16" font-weight="700" fill="#111827">Immediacy</text>
+            <text x="26" y="92" font-size="14" fill="#374151">Bid-ask spread &amp; rebates</text>
+
+            <rect x="263" y="14" width="234" height="104" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+            <text x="277" y="40" font-family="monospace" font-size="13" font-weight="700" fill="#1D4ED8">02. MARKET STRUCTURE</text>
+            <text x="277" y="66" font-size="16" font-weight="700" fill="#111827">Plumbing Arb</text>
+            <text x="277" y="92" font-size="14" fill="#374151">Delivery, specs, funding</text>
+
+            <rect x="514" y="14" width="234" height="104" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="2" />
+            <text x="528" y="40" font-family="monospace" font-size="13" font-weight="700" fill="#047857">03. TRANSFORMATION</text>
+            <text x="528" y="66" font-size="16" font-weight="700" fill="#111827">Abundant → Scarce</text>
+            <text x="528" y="92" font-size="14" fill="#374151">Refining, storage, freight</text>
+
+            <rect x="12" y="132" width="234" height="104" rx="8" fill="#FFF1F2" stroke="#9F1239" stroke-width="2" />
+            <text x="26" y="158" font-family="monospace" font-size="13" font-weight="700" fill="#9F1239">04. RISK TRANSFER</text>
+            <text x="26" y="184" font-size="16" font-weight="700" fill="#111827">Insurance Premium</text>
+            <text x="26" y="210" font-size="14" fill="#374151">Carry, curve, short vol</text>
+
+            <rect x="263" y="132" width="234" height="104" rx="8" fill="#FFF1F2" stroke="#9F1239" stroke-width="2" />
+            <text x="277" y="158" font-family="monospace" font-size="13" font-weight="700" fill="#9F1239">05. SCARCITY CAPITAL</text>
+            <text x="277" y="184" font-size="16" font-weight="700" fill="#111827">Crisis Liquidity</text>
+            <text x="277" y="210" font-size="14" fill="#374151">Buy forced liquidations</text>
+
+            <rect x="514" y="132" width="234" height="104" rx="8" fill="#F3F4F6" stroke="#111827" stroke-width="2" />
+            <text x="528" y="158" font-family="monospace" font-size="13" font-weight="700" fill="#111827">06. INTERPRETATION</text>
+            <text x="528" y="184" font-size="16" font-weight="700" fill="#111827">Discretionary Alpha</text>
+            <text x="528" y="210" font-size="14" fill="#374151">Read present structure</text>
+          </svg>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge-mono b-blue">01</span>
+            <h3 style="margin-top:8px;">Toll Gating</h3>
+            <p>Someone has to trade right now—hedging deadline, margin call, balance-sheet window. They pay a fee to whoever takes the other side via bid-ask spread, rebates, or execution edge. Infrastructure, speed, and order-book reads drive this P&amp;L.</p>
+          </div>
+          <div class="card">
+            <span class="badge-mono b-blue">02</span>
+            <h3 style="margin-top:8px;">Exploiting Market Structure</h3>
+            <p>Delivery rules, quality specs, funding frictions, index methodologies, and settlement conventions leave persistent pricing gaps. Read the plumbing carefully and arb prices back into line.</p>
+          </div>
+          <div class="card">
+            <span class="badge-mono b-emerald">03</span>
+            <h3 style="margin-top:8px;">Transformation</h3>
+            <p>Turn abundant exposure into scarce exposure. Refine crude into products, store barrels to shift supply through time, move cargo across regions, or trade spreads that bridge real physical bottlenecks.</p>
+          </div>
+          <div class="card">
+            <span class="badge-mono b-burgundy">04</span>
+            <h3 style="margin-top:8px;">Risk Transfer</h3>
+            <p>Act as the insurer. Commercial players pay to offload volatility, duration, or event risk. Carry, curve exposure, and vol-selling books earn premiums for carrying that uncertainty.</p>
+          </div>
+          <div class="card">
+            <span class="badge-mono b-burgundy">05</span>
+            <h3 style="margin-top:8px;">Capital Provision in Scarcity</h3>
+            <p>During a stress regime, balance sheets shrink and leveraged books get forced out at deep discounts. Holding dry powder and buying when liquidity evaporates captures the scarcity premium.</p>
+          </div>
+          <div class="card">
+            <span class="badge-mono b-slate">06</span>
+            <h3 style="margin-top:8px;">Interpretation</h3>
+            <p>Discretionary alpha grounded in structure. Spot the dominant driver before consensus, build clear scenario paths, catch behavioral mispricings, and execute cleanly without drifting.</p>
+          </div>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-m2" onclick="toggleDone('m2')">Mark Module 2 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Module 3: The Analysis Process →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- MODULE 3: THE ANALYSIS PROCESS -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-m3">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-blue">Module 03</div>
+          <h1>The Analysis Process</h1>
+          <p class="lead">
+            Trade construction runs on a repeatable six-step loop. Every outcome stays uncertain; the process stays fixed.
+          </p>
+        </div>
+
+        <!-- Figure 3.1: 6-Step Loop -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 3.1</span>
+            <span class="fig-title">6-Step Analysis Loop</span>
+          </div>
+          <svg viewBox="0 0 760 235" role="img" aria-label="Six step analysis loop diagram">
+            <defs>
+              <marker id="arr" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#111827" />
+              </marker>
+            </defs>
+            <line x1="230" y1="58" x2="262" y2="58" stroke="#111827" stroke-width="2.2" marker-end="url(#arr)" />
+            <line x1="488" y1="58" x2="520" y2="58" stroke="#111827" stroke-width="2.2" marker-end="url(#arr)" />
+            <line x1="635" y1="100" x2="635" y2="128" stroke="#111827" stroke-width="2.2" marker-end="url(#arr)" />
+            <line x1="520" y1="172" x2="488" y2="172" stroke="#111827" stroke-width="2.2" marker-end="url(#arr)" />
+            <line x1="262" y1="172" x2="230" y2="172" stroke="#111827" stroke-width="2.2" marker-end="url(#arr)" />
+            <line x1="120" y1="128" x2="120" y2="104" stroke="#111827" stroke-width="2.2" marker-end="url(#arr)" />
+
+            <rect x="12" y="18" width="216" height="80" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="2" />
+            <text x="26" y="46" font-family="monospace" font-size="13.5" font-weight="700" fill="#047857">01. ENVIRONMENT</text>
+            <text x="26" y="74" font-size="14.5" fill="#111827">Calm or stressed?</text>
+
+            <rect x="270" y="18" width="216" height="80" rx="8" fill="#FFF1F2" stroke="#9F1239" stroke-width="2" />
+            <text x="284" y="46" font-family="monospace" font-size="13.5" font-weight="700" fill="#9F1239">02. DRIVER</text>
+            <text x="284" y="74" font-size="14.5" fill="#111827">1–2 active forces</text>
+
+            <rect x="528" y="18" width="216" height="80" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+            <text x="542" y="46" font-family="monospace" font-size="13.5" font-weight="700" fill="#1D4ED8">03. SCENARIOS</text>
+            <text x="542" y="74" font-size="14.5" fill="#111827">Base / Adv / Opp</text>
+
+            <rect x="528" y="132" width="216" height="80" rx="8" fill="#FFF1F2" stroke="#9F1239" stroke-width="2" />
+            <text x="542" y="160" font-family="monospace" font-size="13.5" font-weight="700" fill="#9F1239">04. INSTRUMENT</text>
+            <text x="542" y="188" font-size="14.5" fill="#111827">Shape the payoff</text>
+
+            <rect x="270" y="132" width="216" height="80" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="2" />
+            <text x="284" y="160" font-family="monospace" font-size="13.5" font-weight="700" fill="#047857">05. SIZING</text>
+            <text x="284" y="188" font-size="14.5" fill="#111827">Vol &amp; catalyst window</text>
+
+            <rect x="12" y="132" width="216" height="80" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+            <text x="26" y="160" font-family="monospace" font-size="13.5" font-weight="700" fill="#1D4ED8">06. REVIEW</text>
+            <text x="26" y="188" font-size="14.5" fill="#111827">Audit the process</text>
+          </svg>
+        </div>
+
+        <h2>Step-by-Step Breakdown</h2>
+        <div id="accordion-steps">
+          <div class="step-item open">
+            <button class="step-trigger" onclick="toggleStep(this)"><span><span class="step-num">01</span>Environment Assessment</span><span>−</span></button>
+            <div class="step-body">Call the regime first: calm, stressed, or transitioning. Label whether price action is trend-driven, range-bound, macro-sensitive, or flow-dominated. Liquidity depth sets what strategies can survive.</div>
+          </div>
+          <div class="step-item">
+            <button class="step-trigger" onclick="toggleStep(this)"><span><span class="step-num">02</span>Dominant Driver</span><span>+</span></button>
+            <div class="step-body">Usually one or two forces drive the entire move: inventory shifts, supply outages, policy expectations, stretched positioning, or passive flows. Pinpoint the driver before interpreting headlines.</div>
+          </div>
+          <div class="step-item">
+            <button class="step-trigger" onclick="toggleStep(this)"><span><span class="step-num">03</span>Scenarios</span><span>+</span></button>
+            <div class="step-body">Map three concrete paths up front: <strong>Base Case</strong> (expected path), <strong>Adverse Case</strong> (what kills the thesis or triggers a cut), and <strong>Opportunity Case</strong> (conditions where you press size). Pre-commit your actions before P&amp;L swings.</div>
+          </div>
+          <div class="step-item">
+            <button class="step-trigger" onclick="toggleStep(this)"><span><span class="step-num">04</span>Instrument Selection</span><span>+</span></button>
+            <div class="step-body">Express the view via Futures, Options, Swaps, or physical cargo. A clean thesis expressed through the wrong instrument still loses money through carry, theta decay, or expiry squeezes.</div>
+          </div>
+          <div class="step-item">
+            <button class="step-trigger" onclick="toggleStep(this)"><span><span class="step-num">05</span>Sizing &amp; Timing</span><span>+</span></button>
+            <div class="step-body">Set size from realized volatility, conviction, and your risk budget. Time entries around catalysts, liquidity windows, and positioning constraints. Good sizing keeps you alive long enough for the thesis to play out.</div>
+          </div>
+          <div class="step-item">
+            <button class="step-trigger" onclick="toggleStep(this)"><span><span class="step-num">06</span>Review Loop</span><span>+</span></button>
+            <div class="step-body">Audit every closed trade for process accuracy: right driver, clean scenario tree, optimal instrument, disciplined execution. Compounding skill comes from reviewing the loop honestly.</div>
+          </div>
+        </div>
+
+        <!-- Figure 3.2: Scenario Tree -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 3.2</span>
+            <span class="fig-title">Scenario Tree: Pre-Committed Responses</span>
+          </div>
+          <svg viewBox="0 0 760 215" role="img" aria-label="Base Adverse Opportunity scenario tree">
+            <line x1="168" y1="108" x2="238" y2="42" stroke="#1D4ED8" stroke-width="2.5" />
+            <line x1="168" y1="108" x2="238" y2="108" stroke="#111827" stroke-width="2.5" />
+            <line x1="168" y1="108" x2="238" y2="174" stroke="#9F1239" stroke-width="2.5" />
+
+            <rect x="12" y="72" width="156" height="72" rx="8" fill="#111827" />
+            <text x="90" y="103" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">Current State</text>
+            <text x="90" y="126" text-anchor="middle" font-family="monospace" font-size="12.5" fill="#D1D5DB">Baseline Flow</text>
+
+            <rect x="238" y="14" width="194" height="52" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+            <text x="335" y="46" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1E3A8A">Opportunity Case</text>
+            <text x="450" y="46" font-size="15" fill="#111827">Trigger to press size.</text>
+
+            <rect x="238" y="82" width="194" height="52" rx="7" fill="#FFFFFF" stroke="#111827" stroke-width="2" />
+            <text x="335" y="114" text-anchor="middle" font-size="15.5" font-weight="700" fill="#111827">Base Case</text>
+            <text x="450" y="114" font-size="15" fill="#111827">Core thesis anchor.</text>
+
+            <rect x="238" y="150" width="194" height="52" rx="7" fill="#FFF1F2" stroke="#9F1239" stroke-width="2" />
+            <text x="335" y="182" text-anchor="middle" font-size="15.5" font-weight="700" fill="#881337">Adverse Case</text>
+            <text x="450" y="182" font-size="15" fill="#111827">Trigger to cut risk.</text>
+          </svg>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-m3" onclick="toggleDone('m3')">Mark Module 3 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Module 4: Trading Approaches →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- MODULE 4: TRADING APPROACHES -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-m4">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-blue">Module 04</div>
+          <h1>Trading Approaches</h1>
+          <p class="lead">
+            Six pathways to extract P&amp;L. Each targets a specific inefficiency over its own horizon and blows up in a predictable way when matched to the wrong regime.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Approach</th>
+                <th>What It Extracts</th>
+                <th>How It Blows Up</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color: var(--blue);">Directional</strong></td>
+                <td>Absolute price moves from structural supply/demand shifts or macro repricing.</td>
+                <td>Absorbs full noise: positioning swings, surprise prints, and transient flow distortions.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: var(--blue);">Relative Value (RV)</strong></td>
+                <td>Spread reversion across time spreads, crack spreads, regional basis, or curves.</td>
+                <td>Hidden beta: correlations flip and a "neutral" spread turns violently directional.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: var(--blue);">Event-Driven</strong></td>
+                <td>Rapid repricing around policy, earnings, inventory prints, and regulatory catalysts.</td>
+                <td>Misreading a one-off headline as a true inflection point—or getting caught offside on positioning.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: var(--blue);">Flow-Based</strong></td>
+                <td>Short-term imbalances from rolls, index rebalances, and dealer gamma hedging.</td>
+                <td>Staying in too long. Once the forced buyer or seller finishes, price snaps back hard.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: var(--blue);">Systematic</strong></td>
+                <td>Coded rules capturing trend, carry, mean reversion, vol clustering, or rotation.</td>
+                <td>Overfitting, signal decay, regime shifts, and underestimating transaction costs.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: var(--blue);">Hybrid</strong></td>
+                <td>Systematic timing/risk limits paired with discretionary macro view (or reverse).</td>
+                <td>Turning discretionary overrides into an excuse to break stop rules.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Directional &amp; RV Notes</h3>
+            <p><strong>Directional</strong> traders live on catalyst mapping and separating genuine structural shifts from short-term liquidity noise. <strong>RV</strong> traders need contract-level mastery—logistics, seasonality, cost structures, and exact hedge ratios—so they know what hidden risk sits inside the spread.</p>
+          </div>
+          <div class="card">
+            <h3>Flow, Event &amp; Systematic Notes</h3>
+            <p><strong>Event-driven</strong> books price implied probabilities and check whether positioning makes the reaction asymmetric. <strong>Systematic</strong> books hold up only when grounded in real economic intuition. <strong>Hybrid</strong> works strictly when the human/rule boundary stays written down.</p>
+          </div>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-m4" onclick="toggleDone('m4')">Mark Module 4 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Module 5: Instruments →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- MODULE 5: INSTRUMENTS -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-m5">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-burgundy">Module 05</div>
+          <h1>Instruments</h1>
+          <p class="lead">
+            Instrument selection shapes your risk directly. Two traders holding the same directional view get completely different P&amp;L paths if one owns Futures and the other owns Options.
+          </p>
+        </div>
+
+        <!-- Figure 5.1: Instrument Risk Spectrum -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 5.1</span>
+            <span class="fig-title">Instrument Risk Spectrum</span>
+          </div>
+          <svg viewBox="0 0 760 155" role="img" aria-label="Instrument risk spectrum from physical to options">
+            <line x1="28" y1="34" x2="732" y2="34" stroke="#6B7280" stroke-width="2" />
+            <text x="28" y="20" font-size="14" font-weight="700" fill="#064E3B">Linear / Physical Anchor</text>
+            <text x="732" y="20" text-anchor="end" font-size="14" font-weight="700" fill="#881337">Convex / Multi-Factor</text>
+
+            <rect x="20" y="52" width="166" height="84" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="2" />
+            <text x="103" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#064E3B">Physical / Spot</text>
+            <text x="103" y="114" text-anchor="middle" font-size="13.5" fill="#1F2937">Logistics &amp; Basis</text>
+
+            <rect x="204" y="52" width="166" height="84" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+            <text x="287" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A8A">Futures</text>
+            <text x="287" y="114" text-anchor="middle" font-size="13.5" fill="#1F2937">Roll &amp; Expiry</text>
+
+            <rect x="388" y="52" width="166" height="84" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+            <text x="471" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A8A">Swaps / Fwd</text>
+            <text x="471" y="114" text-anchor="middle" font-size="13.5" fill="#1F2937">Credit &amp; Funding</text>
+
+            <rect x="572" y="52" width="166" height="84" rx="8" fill="#FFF1F2" stroke="#9F1239" stroke-width="2" />
+            <text x="655" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#881337">Options</text>
+            <text x="655" y="114" text-anchor="middle" font-size="13.5" fill="#1F2937">Vol, Gamma, Decay</text>
+          </svg>
+        </div>
+
+        <!-- Interactive Instrument Switcher -->
+        <div class="switcher-box">
+          <span class="badge-mono b-burgundy">Interactive Switcher</span>
+          <h3 style="margin-top: 8px;">Compare Payoff, Liquidity &amp; Hidden Risks</h3>
+          <div class="tab-row" id="inst-tabs">
+            <button class="tab-btn active-emerald" data-inst="spot" onclick="setInst('spot')">Physical / Spot</button>
+            <button class="tab-btn" data-inst="futures" onclick="setInst('futures')">Futures</button>
+            <button class="tab-btn" data-inst="swaps" onclick="setInst('swaps')">Swaps &amp; Forwards</button>
+            <button class="tab-btn" data-inst="options" onclick="setInst('options')">Options</button>
+          </div>
+          <div class="switcher-output grid-3" id="inst-output" style="margin-bottom: 0;"></div>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-m5" onclick="toggleDone('m5')">Mark Module 5 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Module 6: Market Life Cycle →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- MODULE 6: MARKET LIFE CYCLE -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-m6">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-emerald">Module 06</div>
+          <h1>Market Life Cycle</h1>
+          <p class="lead">
+            Markets evolve across liquidity stages and regress hard during stress. Match your strategy to where the market sits on the curve right now.
+          </p>
+        </div>
+
+        <!-- Figure 6.1: S-Curve + Stress Regression Loop -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 6.1</span>
+            <span class="fig-title">Market Life Cycle &amp; Stress Regression</span>
+          </div>
+          <svg viewBox="0 0 760 285" role="img" aria-label="Market life cycle S-curve with stress regression loop">
+            <defs>
+              <marker id="arrBurg" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#9F1239" />
+              </marker>
+            </defs>
+            <line x1="56" y1="238" x2="720" y2="238" stroke="#374151" stroke-width="2" />
+            <line x1="56" y1="24" x2="56" y2="238" stroke="#374151" stroke-width="2" />
+            <text x="388" y="268" text-anchor="middle" font-size="14.5" font-weight="600" fill="#374151">Time &amp; Liquidity Deepening →</text>
+            <text x="24" y="132" text-anchor="middle" font-size="14.5" font-weight="600" fill="#374151" transform="rotate(-90 24 132)">Maturity →</text>
+
+            <path d="M 66 222 C 250 222, 320 50, 695 44" fill="none" stroke="#111827" stroke-width="3.5" />
+
+            <path d="M 595 62 C 585 188, 250 264, 155 212" fill="none" stroke="#9F1239" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrBurg)" />
+            <rect x="275" y="196" width="320" height="36" rx="6" fill="#FFF1F2" stroke="#9F1239" stroke-width="1.5" />
+            <text x="435" y="220" text-anchor="middle" font-size="14" font-weight="700" fill="#881337">Stress Regression (Dealers Pull Back)</text>
+
+            <rect x="74" y="142" width="174" height="58" rx="7" fill="#ECFDF5" stroke="#047857" stroke-width="1.8" />
+            <text x="88" y="168" font-size="15.5" font-weight="700" fill="#064E3B">Early / Frontier</text>
+            <text x="88" y="189" font-size="13.5" fill="#1F2937">Thin depth, wide gaps</text>
+
+            <rect x="276" y="76" width="166" height="58" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8" />
+            <text x="290" y="102" font-size="15.5" font-weight="700" fill="#1E3A8A">Growth</text>
+            <text x="290" y="123" font-size="13.5" fill="#1F2937">Funds &amp; steady trends</text>
+
+            <rect x="520" y="14" width="176" height="58" rx="7" fill="#FFF1F2" stroke="#9F1239" stroke-width="1.8" />
+            <text x="534" y="40" font-size="15.5" font-weight="700" fill="#881337">Mature</text>
+            <text x="534" y="61" font-size="13.5" fill="#1F2937">HFT, MM &amp; passive</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" style="border-top: 4px solid var(--emerald);">
+            <h3>1. Early / Frontier</h3>
+            <p>Thin liquidity, uneven information, wide spreads. Naturals and Merchants control the tape. Physical logistics—calendar spreads reflecting storage economics, quality diffs, and transport basis—pay outsized returns.</p>
+          </div>
+          <div class="card" style="border-top: 4px solid var(--blue);">
+            <h3>2. Growth</h3>
+            <p>Hedge funds, CTAs, and macro allocators enter. Larger positions trade cleanly and trends run longer as speculative capital meets slower commercial hedging. Directional and thematic books perform well here.</p>
+          </div>
+          <div class="card" style="border-top: 4px solid var(--burgundy);">
+            <h3>3. Mature</h3>
+            <p>Market Makers, HFT, and Passive Vehicles handle intraday flow. Spreads sit at economic minimums and simple arbs vanish fast. Returns come from execution precision, RV detail, and rule-based flow reads.</p>
+          </div>
+        </div>
+
+        <div class="red-flags" style="margin-top: 10px;">
+          <h3>Non-Linear Stress Regression</h3>
+          <p style="margin: 0;">A crisis pushes a mature market back toward Early/Frontier mechanics overnight. Balance sheets contract, dealers pull quotes, correlations break, and wide structural dislocations reopen. Never assume a mature market stays liquid under stress.</p>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-m6" onclick="toggleDone('m6')">Mark Module 6 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Mastery Check (6 Questions) →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- MASTERY CHECK -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-quiz">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-dark">Mastery Check</div>
+          <h1>6-Question Desk Check</h1>
+          <p class="lead">Plain-English check across all six modules. Answers save automatically in your browser.</p>
+        </div>
+
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <strong>Current Score:</strong>
+            <span id="quiz-score" style="font-family:var(--font-mono); font-weight:700; color:var(--blue); margin-left:8px;">0 / 6</span>
+          </div>
+          <button class="btn" onclick="resetQuiz()">Reset Answers</button>
+        </div>
+
+        <div id="quiz-list"></div>
+
+        <div class="sec-footer">
+          <button class="btn" onclick="prevSection()">← Back to Module 6</button>
+          <button class="btn btn-emerald" id="done-quiz" onclick="toggleDone('quiz')">Mark Mastery Check Done</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      { id: 'm1', num: '01', title: 'Who Makes the Market', sub: '6 participants & misreads' },
+      { id: 'm2', num: '02', title: 'How Traders Make Money', sub: '6 economic functions' },
+      { id: 'm3', num: '03', title: 'The Analysis Process', sub: '6-step loop & scenarios' },
+      { id: 'm4', num: '04', title: 'Trading Approaches', sub: '6 edges & blow-up modes' },
+      { id: 'm5', num: '05', title: 'Instruments', sub: 'Spot, futures, swaps & options' },
+      { id: 'm6', num: '06', title: 'Market Life Cycle', sub: 'S-curve & stress regression' },
+      { id: 'quiz', num: '★', title: 'Mastery Check', sub: '6-question self-test' },
+    ];
+
+    const REGIMES = {
+      naturals: {
+        cls: 'active-emerald',
+        driver: 'Commercial hedging, procurement deadlines, and forward production sales.',
+        horizon: 'Seasonal / Cyclical',
+        tape: 'Inventory-driven swings and recurring calendar flow patterns.'
+      },
+      mm: {
+        cls: 'active-blue',
+        driver: 'Bid-ask spread capture, inventory management, and short-term flow balance.',
+        horizon: 'Seconds / Minutes',
+        tape: 'Mean-reverting microstructure in calm regimes; air pockets when limits shrink.'
+      },
+      am: {
+        cls: 'active-burgundy',
+        driver: 'Macro views, valuation models, factor tilts, and risk-budget allocation.',
+        horizon: 'Multi-week / Multi-month',
+        tape: 'Large, slow, persistent directional trends.'
+      },
+      passive: {
+        cls: 'active-burgundy',
+        driver: 'Coded index reconstitutions, ETF creations, monthly rolls, and vol targeting.',
+        horizon: 'Calendar / Mechanical schedules',
+        tape: 'Predictable, non-discretionary intraday and month-end drift.'
+      }
+    };
+
+    const INSTRUMENTS = {
+      spot: {
+        cls: 'active-emerald',
+        payoff: 'Linear. Direct exposure to physical cargo, quality grades, and local price.',
+        liquidity: 'Fragmented across locations, hubs, and bilateral contracts.',
+        risks: 'Tankage limits, pipeline outages, freight rates, demurrage, and basis dislocations.'
+      },
+      futures: {
+        cls: 'active-blue',
+        payoff: 'Linear, standardized, centrally cleared, and capital-efficient.',
+        liquidity: 'Deep in front months; thins out further along the curve.',
+        risks: 'Roll yield across contango/backwardation and sharp delivery/expiry squeezes.'
+      },
+      swaps: {
+        cls: 'active-blue',
+        payoff: 'Custom linear payoff matching exact dates, legs, or currency needs.',
+        liquidity: 'Over-the-counter (OTC); relies on dealer balance sheets.',
+        risks: 'Bilateral counterparty credit, collateral calls, and funding costs.'
+      },
+      options: {
+        cls: 'active-burgundy',
+        payoff: 'Asymmetric / convex. Shapes exposure via delta, gamma, theta, and vega.',
+        liquidity: 'Concentrated around ATM and key round strikes/expiries.',
+        risks: 'Time decay (theta), implied vol crush/clustering, skew shifts, and dealer gamma.'
+      }
+    };
+
+    const QUIZ = [
+      {
+        q: '1. Volatility spikes and spreads suddenly gap wide with thin bids below. What is happening?',
+        opts: [
+          'Coordinated stop-hunting targeting individual retail accounts.',
+          'Market Makers cutting risk capacity and widening quotes, creating an air pocket.',
+          'Random price noise with no structural cause.'
+        ],
+        ans: 1,
+        why: 'Market Makers provide tight quotes in calm regimes. When volatility spikes, they shrink inventory limits right when other books need to exit.'
+      },
+      {
+        q: '2. An airline locks in jet fuel ahead of a seasonal schedule. Which participant group is that?',
+        opts: ['Passive Vehicle', 'Market Maker', 'Natural'],
+        ans: 2,
+        why: 'Naturals transact because real business operations force them to manage physical or currency exposure.'
+      },
+      {
+        q: '3. Standing ready to buy or sell for a participant who must transact immediately describes which function?',
+        opts: ['Toll Gating', 'Transformation', 'Interpretation'],
+        ans: 0,
+        why: 'Toll Gating earns the bid-ask spread or execution rebate for supplying immediacy.'
+      },
+      {
+        q: '4. What is the point of writing down Base, Adverse, and Opportunity cases before putting on a trade?',
+        opts: [
+          'Guaranteeing an exact price target.',
+          'Pre-committing how you hold, cut, or press size before P&L moves.',
+          'Removing the need to check liquidity.'
+        ],
+        ans: 1,
+        why: 'Scenarios keep decisions disciplined when conditions change.'
+      },
+      {
+        q: '5. How does a Relative Value (RV) trade usually blow up?',
+        opts: [
+          'Hidden beta: correlations shift and a "neutral" spread turns directional.',
+          'Too much transparency in central clearing.',
+          'Zero sensitivity to logistics or cost structures.'
+        ],
+        ans: 0,
+        why: 'When regime correlations break, spreads stop reverting and expose directional risk.'
+      },
+      {
+        q: '6. During a credit or liquidity crunch, how does a Mature market act?',
+        opts: [
+          'Spreads stay permanently locked at minimums.',
+          'It regresses toward Early/Frontier conditions as dealers step back and wide gaps reopen.',
+          'Passive funds automatically absorb all selling.'
+        ],
+        ans: 1,
+        why: 'Life cycles move non-linearly. Stress shrinks balance sheets and brings back wide, inefficient pricing.'
+      }
+    ];
+
+    const DONE_KEY = 'mod_a_desk_done_v3';
+    const QUIZ_KEY = 'mod_a_desk_quiz_v3';
+    const FONT_KEY = 'mod_a_desk_font_v3';
+
+    let currentIdx = 0;
+    let doneSet = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
+    let quizState = JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}');
+
+    function setFontSize(px) {
+      document.documentElement.style.fontSize = px + 'px';
+      localStorage.setItem(FONT_KEY, String(px));
+      document.querySelectorAll('.font-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.size) === px);
+      });
+    }
+
+    function saveDone() {
+      localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(doneSet)));
+      updateProgress();
+      renderNav();
+      syncDoneButtons();
+    }
+
+    function updateProgress() {
+      const count = doneSet.size;
+      const total = SECTIONS.length;
+      document.getElementById('progress-text').textContent = `${count} / ${total} done`;
+      document.getElementById('progress-fill').style.width = Math.round((count / total) * 100) + '%';
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = SECTIONS.map((s, i) => {
+        const active = i === currentIdx ? 'active' : '';
+        const done = doneSet.has(s.id) ? 'done' : '';
+        return `
+          <button class="nav-btn ${active} ${done}" onclick="goTo(${i})">
+            <span class="nav-num">${doneSet.has(s.id) ? '✓' : s.num}</span>
+            <span class="nav-text">
+              <div class="nav-label">${s.title}</div>
+              <div class="nav-sub">${s.sub}</div>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function syncDoneButtons() {
+      SECTIONS.forEach(s => {
+        const btn = document.getElementById(`done-${s.id}`);
+        if (!btn) return;
+        if (doneSet.has(s.id)) {
+          btn.textContent = '✓ Completed (Click to Undo)';
+        } else {
+          btn.textContent = s.id === 'quiz' ? 'Mark Mastery Check Done' : `Mark Module ${s.num.replace(/^0/, '')} Done`;
+        }
+      });
+    }
+
+    function toggleDone(id) {
+      if (doneSet.has(id)) doneSet.delete(id);
+      else doneSet.add(id);
+      saveDone();
+    }
+
+    function goTo(idx) {
+      if (idx < 0 || idx >= SECTIONS.length) return;
+      currentIdx = idx;
+      const sec = SECTIONS[idx];
+
+      document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`panel-${sec.id}`).classList.add('active');
+
+      document.getElementById('breadcrumb').innerHTML = `<span>${sec.num}</span>${sec.title}`;
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next').disabled = idx === SECTIONS.length - 1;
+
+      renderNav();
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevSection() { goTo(currentIdx - 1); }
+    function nextSection() { goTo(currentIdx + 1); }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('backdrop').classList.toggle('open', open);
+    }
+
+    function setRegime(key) {
+      const r = REGIMES[key];
+      document.querySelectorAll('#regime-tabs .tab-btn').forEach(b => {
+        b.className = 'tab-btn' + (b.dataset.regime === key ? ` ${r.cls}` : '');
+      });
+      document.getElementById('regime-output').innerHTML = `
+        <div><div class="output-label">Primary Driver</div><div class="output-val">${r.driver}</div></div>
+        <div><div class="output-label">Time Horizon</div><div class="output-val" style="font-weight:700;">${r.horizon}</div></div>
+        <div><div class="output-label">Tape Behavior</div><div class="output-val">${r.tape}</div></div>
+      `;
+    }
+
+    function setInst(key) {
+      const item = INSTRUMENTS[key];
+      document.querySelectorAll('#inst-tabs .tab-btn').forEach(b => {
+        b.className = 'tab-btn' + (b.dataset.inst === key ? ` ${item.cls}` : '');
+      });
+      document.getElementById('inst-output').innerHTML = `
+        <div><div class="output-label">Payoff Shape</div><div class="output-val">${item.payoff}</div></div>
+        <div><div class="output-label">Liquidity Profile</div><div class="output-val">${item.liquidity}</div></div>
+        <div><div class="output-label">Hidden Risks</div><div class="output-val">${item.risks}</div></div>
+      `;
+    }
+
+    function toggleStep(btn) {
+      const item = btn.parentElement;
+      const open = item.classList.toggle('open');
+      btn.querySelector('span:last-child').textContent = open ? '−' : '+';
+    }
+
+    function renderQuiz() {
+      const list = document.getElementById('quiz-list');
+      list.innerHTML = QUIZ.map((q, qi) => {
+        const picked = quizState[qi];
+        const answered = picked !== undefined;
+        const ok = picked === q.ans;
+        return `
+          <div class="quiz-card">
+            <div class="quiz-q">${q.q}</div>
+            ${q.opts.map((opt, oi) => {
+              let cls = 'quiz-opt';
+              if (answered) {
+                if (oi === q.ans) cls += ' correct';
+                else if (oi === picked) cls += ' wrong';
+              }
+              return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickQuiz(${qi}, ${oi})">${opt}</button>`;
+            }).join('')}
+            ${answered ? `<div class="quiz-feedback ${ok ? 'fb-ok' : 'fb-bad'}"><strong>${ok ? 'Correct:' : 'Check:'}</strong> ${q.why}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = QUIZ.reduce((sum, q, i) => sum + (quizState[i] === q.ans ? 1 : 0), 0);
+      document.getElementById('quiz-score').textContent = `${score} / ${QUIZ.length}`;
+    }
+
+    function pickQuiz(qi, oi) {
+      quizState[qi] = oi;
+      localStorage.setItem(QUIZ_KEY, JSON.stringify(quizState));
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      quizState = {};
+      localStorage.removeItem(QUIZ_KEY);
+      renderQuiz();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedSize = Number(localStorage.getItem(FONT_KEY)) || 20;
+      setFontSize(savedSize);
+      updateProgress();
+      renderNav();
+      syncDoneButtons();
+      setRegime('naturals');
+      setInst('spot');
+      renderQuiz();
+      goTo(0);
+    });
+  </script>
+</body>
+</html>

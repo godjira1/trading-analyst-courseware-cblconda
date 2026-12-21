@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module B: Developing a Market View — Analyst Desk Manual</title>
+  <style>
+    :root {
+      --base-fs: 18px;
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --ink-muted: #374151;
+      --ink-subtle: #4B5563;
+      --border: #D6D3D1;
+      --border-strong: #A8A29E;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --blue-dark: #1E3A8A;
+      --emerald: #047857;
+      --emerald-soft: #ECFDF5;
+      --emerald-dark: #064E3B;
+      --burgundy: #9F1239;
+      --burgundy-soft: #FFF1F2;
+      --burgundy-dark: #881337;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --sidebar-w: 320px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-size: var(--base-fs);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Architectural Blueprint Grid Background */
+    .grid-bg {
+      background-color: var(--surface);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: var(--sidebar-w);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-header {
+      padding: 1.15rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-title {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+      margin-top: 0.15rem;
+    }
+
+    .progress-wrap {
+      margin-top: 0.85rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #E7E5E4;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--emerald);
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: stretch;
+      gap: 0.35rem;
+    }
+
+    .nav-btn {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      transition: background 0.15s ease;
+    }
+
+    .nav-btn:hover { background: var(--bg); }
+
+    .nav-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .nav-num {
+      width: 1.55rem;
+      height: 1.55rem;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #F5F5F4;
+      color: var(--ink-muted);
+    }
+
+    .nav-btn.active .nav-num {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .nav-text { min-width: 0; flex: 1; }
+
+    .nav-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-sub {
+      font-size: 0.68rem;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-btn.active .nav-sub { color: #D6D3D1; }
+
+    .nav-check {
+      width: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .nav-check input {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .sidebar-legend {
+      padding: 0.85rem 1.2rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .legend-title {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Mobile Backdrop */
+    #backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.5);
+      z-index: 35;
+    }
+
+    /* Main Workspace */
+    #main-wrap {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      min-height: 3.4rem;
+      padding: 0.55rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .breadcrumb {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb span {
+      color: var(--ink-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      margin-right: 0.45rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-shrink: 0;
+    }
+
+    .fs-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .fs-btn {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.32rem 0.62rem;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .fs-btn:last-child { border-right: none; }
+
+    .fs-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.42rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: #F5F5F4; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #1F2937; }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border-color: #6EE7B7;
+    }
+
+    .btn-emerald:hover:not(:disabled) { background: #D1FAE5; }
+
+    /* Main Content Container */
+    main {
+      padding: 2rem 1.75rem 4rem;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section-panel {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .section-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sec-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: inline-block;
+      padding: 0.22rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.6rem;
+    }
+
+    .kicker-emerald { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .kicker-blue { background: var(--blue-soft); color: var(--blue-dark); }
+    .kicker-burgundy { background: var(--burgundy-soft); color: var(--burgundy-dark); }
+    .kicker-dark { background: var(--ink); color: #FFFFFF; }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .lead {
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      margin-top: 0.65rem;
+      line-height: 1.6;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 1.65rem 0 0.75rem;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: var(--ink);
+      margin-bottom: 0.85rem;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-emerald { border-left: 5px solid var(--emerald); }
+    .card-blue { border-left: 5px solid var(--blue); }
+    .card-burgundy { border-left: 5px solid var(--burgundy); }
+    .card-amber { border-left: 5px solid var(--amber); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    .badge-mono {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .b-emerald { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .b-blue { background: var(--blue-soft); color: var(--blue-dark); }
+    .b-burgundy { background: var(--burgundy-soft); color: var(--burgundy-dark); }
+    .b-slate { background: #F5F5F4; color: var(--ink-muted); }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    /* Figures */
+    .figure {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.2rem;
+      margin: 1.35rem 0;
+    }
+
+    .fig-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .fig-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-subtle);
+    }
+
+    .fig-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .figure svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Rule Banner */
+    .rule-banner {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      margin: 1.2rem 0;
+    }
+
+    .rule-banner .rule-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #D6D3D1;
+      margin-bottom: 0.35rem;
+    }
+
+    .rule-banner p {
+      color: #FFFFFF;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Interactive Switchers */
+    .switcher-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin: 1.35rem 0;
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.7rem 0 0.95rem;
+    }
+
+    .tab-btn {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { background: var(--bg); color: var(--ink); }
+    .tab-btn.active-emerald { background: var(--emerald); border-color: var(--emerald); color: #FFFFFF; }
+    .tab-btn.active-blue { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+    .tab-btn.active-burgundy { background: var(--burgundy); border-color: var(--burgundy); color: #FFFFFF; }
+    .tab-btn.active-dark { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+
+    .switcher-output {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem 1.05rem;
+    }
+
+    .output-label {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      margin-bottom: 0.25rem;
+    }
+
+    .output-val {
+      font-size: 0.88rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Triangulation Controls */
+    .tri-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 0.85rem 0 1rem;
+    }
+
+    .tri-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+    }
+
+    .tri-col-title {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .tri-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .tri-btn {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.38rem 0.6rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .tri-btn.sel-bull { background: var(--emerald); border-color: var(--emerald); color: #FFFFFF; }
+    .tri-btn.sel-neut { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    .tri-btn.sel-bear { background: var(--burgundy); border-color: var(--burgundy); color: #FFFFFF; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      margin: 1.15rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    th {
+      background: #F5F5F4;
+      border-bottom: 2px solid var(--border-strong);
+      padding: 0.7rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+    }
+
+    td {
+      padding: 0.78rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 1.1rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .quiz-q {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.65rem;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.45rem;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .quiz-opt:hover:not(:disabled) { background: #E7E5E4; }
+    .quiz-opt.correct { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald-dark); font-weight: 700; }
+    .quiz-opt.wrong { background: var(--burgundy-soft); border-color: var(--burgundy); color: var(--burgundy-dark); }
+
+    .quiz-feedback {
+      margin-top: 0.5rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .fb-ok { color: var(--emerald-dark); }
+    .fb-bad { color: var(--burgundy-dark); }
+
+    /* Section Footer */
+    .sec-footer {
+      margin-top: 2rem;
+      padding-top: 1.15rem;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.open { transform: translateX(0); }
+      #backdrop.open { display: block; }
+      #main-wrap { margin-left: 0; }
+      .menu-toggle { display: inline-block; }
+      .grid-2, .grid-3, .tri-grid { grid-template-columns: 1fr; }
+      main { padding: 1.25rem 1rem 3rem; }
+    }
+
+    @media print {
+      #sidebar, .topbar, .sec-footer, #backdrop { display: none !important; }
+      #main-wrap { margin-left: 0 !important; }
+      .section-panel { display: block !important; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="backdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- Persistent Left Sidebar -->
+  <aside id="sidebar">
+    <div class="sidebar-header grid-bg">
+      <div class="module-tag">Analyst Module B</div>
+      <div class="sidebar-title">Developing a Market View</div>
+      <div class="sidebar-subtitle">Institutional Desk Manual</div>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Progress</span>
+          <span id="progress-text">0 / 8 done</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+
+    <div class="sidebar-legend">
+      <div class="legend-title">Three-Lens Key</div>
+      <div class="legend-row">
+        <span class="dot" style="background: var(--emerald);"></span>
+        <span>Lens 1: Fundamental (Economics)</span>
+      </div>
+      <div class="legend-row">
+        <span class="dot" style="background: var(--blue);"></span>
+        <span>Lens 2: Quantitative (Statistics)</span>
+      </div>
+      <div class="legend-row">
+        <span class="dot" style="background: var(--burgundy);"></span>
+        <span>Lens 3: Price Action (Execution)</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div id="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Open menu">☰</button>
+        <div class="breadcrumb" id="breadcrumb"><span>01</span>The Purpose of a Market View</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="fs-group" role="group" aria-label="Text size">
+          <button class="fs-btn" id="fs-18" onclick="setFontSize(18)">A</button>
+          <button class="fs-btn" id="fs-20" onclick="setFontSize(20)">A+</button>
+          <button class="fs-btn" id="fs-22" onclick="setFontSize(22)">A++</button>
+        </div>
+        <button class="btn" id="btn-prev" onclick="prevSection()">← Prev</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextSection()">Next →</button>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 1: PURPOSE OF A MARKET VIEW -->
+      <!-- ============================================================ -->
+      <section class="section-panel active" id="panel-s1">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-dark">Section 01</div>
+          <h1>The Purpose of a Market View</h1>
+          <p class="lead">
+            A market view organizes uncertainty into a probabilistic map. It sets your baseline before incoming data hits the tape, tells you what deserves size, and states the exact print that kills the thesis.
+          </p>
+        </div>
+
+        <p>Chasing certainty gets books blown up. Certainty breeds overexposure and stubborn holds when facts turn. Build a probability distribution over possible paths instead, and grade every new release against that baseline.</p>
+
+        <div class="grid-3">
+          <div class="card card-emerald">
+            <h3>What to Watch</h3>
+            <p>Pick the two or three variables actually moving price right now. Drop secondary metrics that add noise.</p>
+          </div>
+          <div class="card card-blue">
+            <h3>What Confirms It</h3>
+            <p>Write down the specific prints, flows, or spreads that justify adding size to the trade.</p>
+          </div>
+          <div class="card card-burgundy">
+            <h3>What Kills It</h3>
+            <p>Define invalidation before entry. Fast exits protect capital when the regime shifts.</p>
+          </div>
+        </div>
+
+        <p>Two analysts reading the same data often land on opposite views because they weight variables differently or trade different horizons. That disagreement keeps markets liquid. The edge sits in discipline and adaptability: holding conviction while facts align, cutting immediately once conditions change.</p>
+
+        <!-- Figure 1: Probabilistic Map & Data Filter Flow -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 1.1</span>
+            <span class="fig-title">From Raw Data to Probabilistic Market View</span>
+          </div>
+          <svg viewBox="0 0 760 220" role="img" aria-label="Probabilistic map and data processing flow">
+            <defs>
+              <marker id="arrDark" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#111827" />
+              </marker>
+            </defs>
+
+            <!-- Box 1 -->
+            <rect x="14" y="48" width="160" height="124" rx="8" fill="#F5F5F4" stroke="#57534E" stroke-width="2" />
+            <text x="94" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="#111827">RAW DATA</text>
+            <text x="94" y="106" text-anchor="middle" font-size="12" fill="#374151">Noisy, delayed,</text>
+            <text x="94" y="125" text-anchor="middle" font-size="12" fill="#374151">revised reports,</text>
+            <text x="94" y="144" text-anchor="middle" font-size="12" fill="#374151">stale flow feeds</text>
+
+            <line x1="174" y1="110" x2="216" y2="110" stroke="#111827" stroke-width="2.5" marker-end="url(#arrDark)" />
+
+            <!-- Box 2 -->
+            <rect x="220" y="48" width="170" height="124" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+            <text x="305" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">DATA FILTER</text>
+            <text x="305" y="106" text-anchor="middle" font-size="12" fill="#1E3A8A">Clean &amp; adjust</text>
+            <text x="305" y="125" text-anchor="middle" font-size="12" fill="#1E3A8A">seasonality,</text>
+            <text x="305" y="144" text-anchor="middle" font-size="12" fill="#1E3A8A">strip artefacts</text>
+
+            <line x1="390" y1="110" x2="432" y2="110" stroke="#111827" stroke-width="2.5" marker-end="url(#arrDark)" />
+
+            <!-- Box 3 -->
+            <rect x="436" y="48" width="150" height="124" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="2" />
+            <text x="511" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="#064E3B">3 LENSES</text>
+            <text x="511" y="106" text-anchor="middle" font-size="12" fill="#064E3B">Fundamental</text>
+            <text x="511" y="125" text-anchor="middle" font-size="12" fill="#064E3B">Quantitative</text>
+            <text x="511" y="144" text-anchor="middle" font-size="12" fill="#064E3B">Price Action</text>
+
+            <line x1="586" y1="110" x2="622" y2="110" stroke="#111827" stroke-width="2.5" marker-end="url(#arrDark)" />
+
+            <!-- Box 4 -->
+            <rect x="626" y="34" width="120" height="152" rx="8" fill="#111827" />
+            <text x="686" y="74" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">MARKET</text>
+            <text x="686" y="94" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">VIEW</text>
+            <text x="686" y="124" text-anchor="middle" font-size="12" fill="#D6D3D1">Probabilistic</text>
+            <text x="686" y="142" text-anchor="middle" font-size="12" fill="#D6D3D1">map + clear</text>
+            <text x="686" y="160" text-anchor="middle" font-size="12" fill="#D6D3D1">exit triggers</text>
+          </svg>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-s1" onclick="toggleDone('s1')">Mark Section 1 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Section 2: Data →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 2: DATA -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-s2">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-dark">Section 02</div>
+          <h1>Data: The Raw Material of Analysis</h1>
+          <p class="lead">
+            Data is raw input. Hoarding more feeds builds confusion. Tracking every series guarantees you understand none of them.
+          </p>
+        </div>
+
+        <div class="rule-banner">
+          <div class="rule-kicker">Desk Discipline</div>
+          <p>Treat every published number as an approximation of reality. False precision breaks risk management fast.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-amber">
+            <h3>Why Raw Numbers Lie</h3>
+            <p>Economic releases get revised for months. "Real-time" flow prints arrive stale. Survey methodologies and definitions for production, stocks, or consumption shift from year to year. Taking an official print at face value without checking how it was compiled is negligence.</p>
+          </div>
+          <div class="card card-blue">
+            <h3>Relevance vs. Availability</h3>
+            <p>Huge datasets exist that have zero bearing on today's regime. Markets frequently move on hard-to-quantify constraints: logistics bottlenecks, policy risk, and how central banks or majors might react. Judgment picks the inputs; compute only processes them.</p>
+          </div>
+        </div>
+
+        <h2>The Processing Filter</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Filter Step</th>
+                <th>What You Do</th>
+                <th>Desk Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Cleaning</strong></td>
+                <td>Strip bad prints, revisions, and methodology breaks.</td>
+                <td>Reconcile preliminary vs. final inventory reports before backtesting.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Seasonal Adjustment</strong></td>
+                <td>Compare current prints against typical calendar patterns.</td>
+                <td>A crude build that looks huge outright can be normal during refinery turnaround season.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Normalization</strong></td>
+                <td>Convert raw levels into days of cover, % of GDP, or Z-scores.</td>
+                <td>Compare today's stocks in days of forward demand rather than flat barrels.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Artefact Removal</strong></td>
+                <td>Isolate one-off distortions before reading a trend.</td>
+                <td>Separate hurricane port closures or holiday calendar shifts from underlying demand.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-s2" onclick="toggleDone('s2')">Mark Section 2 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Section 3: Fundamental Lens →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 3: LENS 1 - FUNDAMENTAL -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-s3">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-emerald">Section 03 — Lens 1</div>
+          <h1>Fundamental Analysis (Economic Reality)</h1>
+          <p class="lead">
+            Question answered: <strong>Why should price move?</strong> Fundamental analysis studies economic incentives, physical balances, and the constraints that force supply or demand to adjust.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-emerald">
+            <h3>Dynamic Equilibrium &amp; Dominant Driver</h3>
+            <p>Supply shocks, demand shifts, policy changes, and inventory swings constantly re-price the balance. Pinpoint the <strong>Dominant Driver</strong> explaining most of the current move. Drivers rotate: a market can be supply-tight one month and demand-led the next. Keeping an outdated focal point costs money.</p>
+          </div>
+          <div class="card card-emerald">
+            <h3>Feedback Loops</h3>
+            <p>High prices pull new supply online and destroy consumption. Low prices stimulate demand and shut down high-cost producers. Static models that hold demand flat as price doubles fail in real markets. Model how participants react to the price itself.</p>
+          </div>
+        </div>
+
+        <!-- Figure 2: Inventory Shock-Absorber Curve -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 3.1</span>
+            <span class="fig-title">Inventory as Shock Absorber (Nonlinear Pricing)</span>
+          </div>
+          <svg viewBox="0 0 760 265" role="img" aria-label="Inventory shock absorber nonlinear price curve">
+            <!-- Axes -->
+            <line x1="80" y1="215" x2="720" y2="215" stroke="#111827" stroke-width="2" />
+            <line x1="80" y1="25" x2="80" y2="215" stroke="#111827" stroke-width="2" />
+
+            <!-- Axis labels -->
+            <text x="400" y="248" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Inventory Level (Days of Cover) →</text>
+            <text x="28" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#111827" transform="rotate(-90 28 120)">Price Sensitivity</text>
+
+            <!-- Shaded Tight Zone -->
+            <rect x="82" y="26" width="198" height="187" fill="#FFF1F2" opacity="0.85" />
+            <text x="181" y="52" text-anchor="middle" font-size="13" font-weight="800" fill="#881337">SCARCE STOCKS</text>
+            <text x="181" y="72" text-anchor="middle" font-size="12" fill="#9F1239">Vertical moves &amp;</text>
+            <text x="181" y="89" text-anchor="middle" font-size="12" fill="#9F1239">short squeezes</text>
+
+            <!-- Shaded Abundant Zone -->
+            <rect x="440" y="26" width="278" height="187" fill="#ECFDF5" opacity="0.8" />
+            <text x="579" y="52" text-anchor="middle" font-size="13" font-weight="800" fill="#064E3B">ABUNDANT STOCKS</text>
+            <text x="579" y="72" text-anchor="middle" font-size="12" fill="#047857">Shock absorber works;</text>
+            <text x="579" y="89" text-anchor="middle" font-size="12" fill="#047857">low price volatility</text>
+
+            <!-- Nonlinear curve -->
+            <path d="M 105 34 C 130 165, 250 185, 695 194" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Key point -->
+            <circle cx="280" cy="166" r="6" fill="#9F1239" />
+            <text x="300" y="156" font-size="12.5" font-weight="700" fill="#111827">Inflection Zone</text>
+            <text x="300" y="173" font-size="11.5" fill="#4B5563">Buffer disappears</text>
+          </svg>
+        </div>
+
+        <p><strong>Inventory rules volatility:</strong> When stocks sit high, supply disruptions get absorbed with minimal price swing. Once stocks drop toward minimum operating levels, the buffer disappears and price must spike immediately to balance the market.</p>
+
+        <!-- Figure 3: Cost Curve Floor & Ceiling -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 3.2</span>
+            <span class="fig-title">Industry Cost Curve: Supply Floor &amp; Demand Ceiling</span>
+          </div>
+          <svg viewBox="0 0 760 250" role="img" aria-label="Industry cost curve floor and ceiling">
+            <!-- Axes -->
+            <line x1="80" y1="205" x2="720" y2="205" stroke="#111827" stroke-width="2" />
+            <line x1="80" y1="24" x2="80" y2="205" stroke="#111827" stroke-width="2" />
+            <text x="400" y="236" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Cumulative Production Capacity →</text>
+            <text x="28" y="115" text-anchor="middle" font-size="14" font-weight="700" fill="#111827" transform="rotate(-90 28 115)">Price / Cost</text>
+
+            <!-- Ceiling Line -->
+            <line x1="80" y1="54" x2="720" y2="54" stroke="#9F1239" stroke-width="2.5" stroke-dasharray="8 6" />
+            <text x="96" y="44" font-size="13" font-weight="800" fill="#881337">CEILING: Demand Substitution / Destruction</text>
+
+            <!-- Floor Line -->
+            <line x1="80" y1="168" x2="720" y2="168" stroke="#047857" stroke-width="2.5" stroke-dasharray="8 6" />
+            <text x="96" y="191" font-size="13" font-weight="800" fill="#064E3B">FLOOR: Marginal Cost (Supply Curtailment Below)</text>
+
+            <!-- Stepped Cost Curve -->
+            <path d="M 90 168 L 220 168 L 220 144 L 360 144 L 360 118 L 510 118 L 510 86 L 630 86 L 630 54 L 705 54"
+                  fill="none" stroke="#1D4ED8" stroke-width="4" />
+
+            <!-- Marginal Producer Marker -->
+            <circle cx="510" cy="118" r="7" fill="#111827" />
+            <rect x="526" y="118" width="166" height="40" rx="6" fill="#FFFFFF" stroke="#A8A29E" />
+            <text x="536" y="136" font-size="12" font-weight="800" fill="#111827">Marginal Producer</text>
+            <text x="536" y="152" font-size="11" fill="#4B5563">Anchors clearing price</text>
+          </svg>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-s3" onclick="toggleDone('s3')">Mark Section 3 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Section 4: Quantitative Lens →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 4: LENS 2 - QUANTITATIVE -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-s4">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-blue">Section 04 — Lens 2</div>
+          <h1>Quantitative Analysis (Statistical Reality)</h1>
+          <p class="lead">
+            Question answered: <strong>Is this move normal?</strong> Quantitative context removes gut feel about scale, identifies the active volatility regime, and stress-tests rules across cycles.
+          </p>
+        </div>
+
+        <p>Human intuition breaks down on scale. A $5 rally feels huge in headlines yet can sit inside ordinary weekly noise; a quiet 1% jump in a low-vol regime can be a 3-sigma outlier. Normalize raw moves into <strong>Z-scores</strong> (standard deviations from the historical mean) so you measure extremity cleanly.</p>
+
+        <!-- Figure 4: Z-Score Normal Distribution -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 4.1</span>
+            <span class="fig-title">Z-Score Normalization (5-Year Historical Context)</span>
+          </div>
+          <svg viewBox="0 0 760 250" role="img" aria-label="Z-score normal distribution curve">
+            <!-- Baseline -->
+            <line x1="50" y1="196" x2="710" y2="196" stroke="#111827" stroke-width="2" />
+
+            <!-- Bell Curve fill -->
+            <path d="M 60 196 C 170 196, 250 38, 380 38 C 510 38, 590 196, 700 196 Z" fill="#EFF6FF" />
+
+            <!-- Outer tail highlight +2σ -->
+            <path d="M 556 150 C 596 184, 646 196, 700 196 L 556 196 Z" fill="#FFF1F2" stroke="#9F1239" stroke-width="1.5" />
+
+            <!-- Mean line -->
+            <line x1="380" y1="38" x2="380" y2="196" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="6 5" />
+
+            <!-- +2 sigma line -->
+            <line x1="556" y1="142" x2="556" y2="196" stroke="#9F1239" stroke-width="2.5" />
+
+            <!-- Curve stroke -->
+            <path d="M 60 196 C 170 196, 250 38, 380 38 C 510 38, 590 196, 700 196" fill="none" stroke="#1D4ED8" stroke-width="3.5" />
+
+            <!-- Labels -->
+            <text x="195" y="220" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#4B5563">-2σ</text>
+            <text x="290" y="220" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#4B5563">-1σ</text>
+            <text x="380" y="220" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#1E3A8A">Mean (0σ)</text>
+            <text x="470" y="220" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#4B5563">+1σ</text>
+            <text x="556" y="220" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#881337">+2σ</text>
+
+            <text x="380" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">Ordinary Range</text>
+            <text x="380" y="136" text-anchor="middle" font-size="11.5" fill="#374151">Mean reversion reliable in low vol</text>
+
+            <text x="635" y="128" text-anchor="middle" font-size="12.5" font-weight="800" fill="#881337">Extreme Tail</text>
+            <text x="635" y="145" text-anchor="middle" font-size="11" fill="#9F1239">Statistical outlier</text>
+          </svg>
+        </div>
+
+        <!-- Interactive Regime Explorer -->
+        <div class="switcher-box">
+          <span class="badge-mono b-blue">Interactive Regime Explorer</span>
+          <h3 style="margin-top:0.4rem;">How All Three Lenses Behave Across Volatility Regimes</h3>
+          <div class="tab-row" id="regime-tabs">
+            <button class="tab-btn active-emerald" data-reg="calm" onclick="setRegime('calm')">Calm / Low-Volatility Regime</button>
+            <button class="tab-btn" data-reg="stress" onclick="setRegime('stress')">Stressed / High-Volatility Regime</button>
+          </div>
+          <div class="switcher-output grid-3" id="regime-output" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="card card-blue">
+          <h3>Stress-Test Across Cycles</h3>
+          <p>Any observation or trading rule must hold up across multiple cycles, rate backdrops, and volatility states. Anything that fails stress-testing is an anecdote. Use quantitative work to anchor your sense of timing and sizing—never as a blind crystal ball.</p>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-s4" onclick="toggleDone('s4')">Mark Section 4 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Section 5: Price Action Lens →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 5: LENS 3 - PRICE ACTION -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-s5">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-burgundy">Section 05 — Lens 3</div>
+          <h1>Price Action &amp; Market Structure (Execution Reality)</h1>
+          <p class="lead">
+            Question answered: <strong>What is the market actually doing?</strong> Focus on resting liquidity, how price reacts to news given positioning, and whether real volume backs the move.
+          </p>
+        </div>
+
+        <!-- Figure 5: Liquidity Zone Sweep -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 5.1</span>
+            <span class="fig-title">Liquidity Zone Sweep &amp; Stop Run</span>
+          </div>
+          <svg viewBox="0 0 760 250" role="img" aria-label="Liquidity zone sweep and stop run diagram">
+            <!-- Liquidity Zone Band -->
+            <rect x="40" y="138" width="680" height="40" fill="#FFF1F2" stroke="#9F1239" stroke-width="1.5" stroke-dasharray="6 4" />
+            <text x="58" y="163" font-size="12.5" font-weight="800" fill="#881337">LIQUIDITY ZONE (Resting Stops &amp; Passive Limit Bids)</text>
+
+            <!-- Price path -->
+            <polyline points="55,70 155,105 225,88 305,138 380,108 445,198 485,126 575,92 695,58"
+                      fill="none" stroke="#111827" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+
+            <!-- Stop Sweep Circle -->
+            <circle cx="445" cy="198" r="8" fill="#9F1239" />
+            <rect x="330" y="206" width="235" height="32" rx="5" fill="#111827" />
+            <text x="447" y="227" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Stop Sweep (No Depth Below)</text>
+
+            <!-- Recovery arrow label -->
+            <text x="595" y="70" font-size="12.5" font-weight="800" fill="#047857">Reclaims Level</text>
+            <text x="595" y="87" font-size="11.5" fill="#374151">Real bids step in</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card card-burgundy">
+            <h3>Liquidity Zones</h3>
+            <p>Support and resistance mark pools of resting stops, take-profits, and passive limits. Price drifts toward those pools and frequently overshoots because triggered stops pull depth out of the book temporarily.</p>
+          </div>
+          <div class="card card-burgundy">
+            <h3>Reaction Function</h3>
+            <p>News interacts with positioning. Bearish data (like a large stock build) failing to push price down flags exhausted sellers. Bullish data failing to lift price flags tired buyers. Watch the reaction before the headline.</p>
+          </div>
+          <div class="card card-burgundy">
+            <h3>Volume &amp; Participation</h3>
+            <p>Real breakouts bring expanding volume across multiple time horizons. Low-volume probes fail fast because no new cohort is stepping in behind the move.</p>
+          </div>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-s5" onclick="toggleDone('s5')">Mark Section 5 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Section 6: Synthesis &amp; Triangulation →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 6: SYNTHESIS - TRIANGULATING THE VIEW -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-s6">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-dark">Section 06</div>
+          <h1>Synthesis: Triangulating the View</h1>
+          <p class="lead">
+            Each lens cuts a separate type of risk. Fundamental cuts thematic risk, Quantitative cuts statistical miscalibration, and Price Action cuts execution risk.
+          </p>
+        </div>
+
+        <!-- Figure 6: 3-Lens Triangulation Venn -->
+        <div class="figure grid-bg">
+          <div class="fig-meta">
+            <span class="fig-num">Figure 6.1</span>
+            <span class="fig-title">Three-Lens Triangulation</span>
+          </div>
+          <svg viewBox="0 0 760 295" role="img" aria-label="Three lens triangulation Venn diagram">
+            <!-- Top: Fundamental -->
+            <circle cx="380" cy="108" r="88" fill="#ECFDF5" fill-opacity="0.72" stroke="#047857" stroke-width="2.5" />
+            <text x="380" y="66" text-anchor="middle" font-size="13.5" font-weight="800" fill="#064E3B">FUNDAMENTAL</text>
+            <text x="380" y="84" text-anchor="middle" font-size="11.5" fill="#047857">Direction / Economics</text>
+
+            <!-- Bottom Left: Quant -->
+            <circle cx="315" cy="192" r="88" fill="#EFF6FF" fill-opacity="0.72" stroke="#1D4ED8" stroke-width="2.5" />
+            <text x="275" y="218" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E3A8A">QUANTITATIVE</text>
+            <text x="275" y="236" text-anchor="middle" font-size="11.5" fill="#1D4ED8">Context / Z-Scores</text>
+
+            <!-- Bottom Right: Price Action -->
+            <circle cx="445" cy="192" r="88" fill="#FFF1F2" fill-opacity="0.72" stroke="#9F1239" stroke-width="2.5" />
+            <text x="486" y="218" text-anchor="middle" font-size="13.5" font-weight="800" fill="#881337">PRICE ACTION</text>
+            <text x="486" y="236" text-anchor="middle" font-size="11.5" fill="#9F1239">Timing / Liquidity</text>
+
+            <!-- Center Sweet Spot -->
+            <circle cx="380" cy="160" r="32" fill="#111827" />
+            <text x="380" y="156" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">HIGH</text>
+            <text x="380" y="170" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF">EDGE</text>
+
+            <!-- Outer annotations -->
+            <text x="115" y="102" font-size="12" font-weight="800" fill="#064E3B">Fundamental only →</text>
+            <text x="115" y="120" font-size="11.5" fill="#374151">Value trap risk</text>
+
+            <text x="530" y="102" font-size="12" font-weight="800" fill="#881337">← Price Action only</text>
+            <text x="530" y="120" font-size="11.5" fill="#374151">Noise / chop risk</text>
+
+            <text x="380" y="286" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">Quant only → Structural break blindside risk</text>
+          </svg>
+        </div>
+
+        <!-- Single-Lens Failure Modes -->
+        <div class="grid-3">
+          <div class="card card-emerald">
+            <h3>Pure Fundamental</h3>
+            <p><strong>Value Trap:</strong> Buys cheap assets while positioning stays crowded and liquidation drags price lower. Cheap always gets cheaper in a forced unwind.</p>
+          </div>
+          <div class="card card-blue">
+            <h3>Pure Quantitative</h3>
+            <p><strong>Structural Break:</strong> Performs smoothly in calm regimes, then gets blindsided by supply shocks, sanctions, or policy discontinuities that break old correlations.</p>
+          </div>
+          <div class="card card-burgundy">
+            <h3>Pure Price Action</h3>
+            <p><strong>Noise Trading:</strong> Cuts losses cleanly and survives, yet overreacts to transient flows and misses larger fundamental shifts.</p>
+          </div>
+        </div>
+
+        <!-- Interactive Triangulation Matrix Builder -->
+        <div class="switcher-box">
+          <span class="badge-mono b-dark" style="background:var(--ink); color:#fff;">Interactive Tool</span>
+          <h3 style="margin-top:0.45rem;">Triangulation Matrix Builder</h3>
+          <p style="font-size:0.86rem; color:var(--ink-subtle); margin-bottom:0.25rem;">Toggle each lens to read the resulting trade posture.</p>
+
+          <div class="tri-grid">
+            <div class="tri-col">
+              <div class="tri-col-title" style="color:var(--emerald-dark);">Fundamental Lens</div>
+              <div class="tri-btns" id="tri-fund">
+                <button class="tri-btn sel-bull" onclick="setTri('fund','bull')">Bullish (Tight / Cheap)</button>
+                <button class="tri-btn" onclick="setTri('fund','neut')">Neutral (Balanced)</button>
+                <button class="tri-btn" onclick="setTri('fund','bear')">Bearish (Oversupplied)</button>
+              </div>
+            </div>
+            <div class="tri-col">
+              <div class="tri-col-title" style="color:var(--blue-dark);">Quantitative Lens</div>
+              <div class="tri-btns" id="tri-quant">
+                <button class="tri-btn sel-bull" onclick="setTri('quant','bull')">Bullish (Low Z / Skew)</button>
+                <button class="tri-btn" onclick="setTri('quant','neut')">Neutral (Mid-Range)</button>
+                <button class="tri-btn" onclick="setTri('quant','bear')">Bearish (High Z Extreme)</button>
+              </div>
+            </div>
+            <div class="tri-col">
+              <div class="tri-col-title" style="color:var(--burgundy-dark);">Price Action Lens</div>
+              <div class="tri-btns" id="tri-pa">
+                <button class="tri-btn sel-bull" onclick="setTri('pa','bull')">Bullish (Breakout + Vol)</button>
+                <button class="tri-btn" onclick="setTri('pa','neut')">Neutral (Range / Chop)</button>
+                <button class="tri-btn" onclick="setTri('pa','bear')">Bearish (Breakdown / Weak)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="switcher-output" id="tri-output"></div>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-s6" onclick="toggleDone('s6')">Mark Section 6 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Section 7: Module Outcome →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 7: MODULE OUTCOME -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-s7">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-dark">Section 07</div>
+          <h1>Module Outcome</h1>
+          <p class="lead">
+            Build views that are coherent, adaptive, and actually tradable under live execution constraints.
+          </p>
+        </div>
+
+        <div class="card card-emerald">
+          <h3>What You Now Run On Desk</h3>
+          <p><strong>1. Probabilistic Framing:</strong> Replace deterministic guesses with probability maps and explicit invalidation prints.</p>
+          <p><strong>2. Clean Inputs:</strong> Filter raw releases for seasonality, normalization, revisions, and one-off artefacts before forming conclusions.</p>
+          <p><strong>3. Economic Anchors:</strong> Track inventory buffers, the dominant driver, cost-curve floors/ceilings, and price-driven feedback loops.</p>
+          <p><strong>4. Statistical Context:</strong> Convert moves to Z-scores, detect volatility regimes, and stress-test rules across cycles.</p>
+          <p><strong>5. Execution Reality:</strong> Read resting liquidity zones, news reaction functions, and volume participation before committing size.</p>
+          <p style="margin-bottom:0;"><strong>6. Triangulation:</strong> Size up when all three lenses align. Cut size or stand aside when they diverge.</p>
+        </div>
+
+        <div class="sec-footer">
+          <button class="btn btn-emerald" id="done-s7" onclick="toggleDone('s7')">Mark Section 7 Done</button>
+          <button class="btn btn-primary" onclick="nextSection()">Mastery Check (6 Questions) →</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- MASTERY CHECK -->
+      <!-- ============================================================ -->
+      <section class="section-panel" id="panel-quiz">
+        <div class="sec-header">
+          <div class="sec-kicker kicker-dark">Mastery Check</div>
+          <h1>6-Question Desk Check</h1>
+          <p class="lead">Check your read across all seven sections. Progress saves locally in your browser.</p>
+        </div>
+
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div>
+            <strong>Current Score:</strong>
+            <span id="quiz-score" style="font-family:var(--font-mono); font-weight:800; color:var(--blue); margin-left:0.4rem;">0 / 6</span>
+          </div>
+          <button class="btn" onclick="resetQuiz()">Reset Answers</button>
+        </div>
+
+        <div id="quiz-list"></div>
+
+        <div class="sec-footer">
+          <button class="btn" onclick="prevSection()">← Back to Section 7</button>
+          <button class="btn btn-emerald" id="done-quiz" onclick="toggleDone('quiz')">Mark Mastery Check Done</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      { id: 's1', num: '01', title: 'Purpose of a Market View', sub: 'Probabilistic map & clarity' },
+      { id: 's2', num: '02', title: 'Data: Raw Material', sub: 'Filters & relevance' },
+      { id: 's3', num: '03', title: 'Lens 1: Fundamental', sub: 'Stocks, cost curve & loops' },
+      { id: 's4', num: '04', title: 'Lens 2: Quantitative', sub: 'Z-scores & regimes' },
+      { id: 's5', num: '05', title: 'Lens 3: Price Action', sub: 'Liquidity & reaction' },
+      { id: 's6', num: '06', title: 'Synthesis & Triangulation', sub: 'Aligning all 3 lenses' },
+      { id: 's7', num: '07', title: 'Module Outcome', sub: 'Desk checklist' },
+      { id: 'quiz', num: '★', title: 'Mastery Check', sub: '6-question self-test' }
+    ];
+
+    const REGIMES = {
+      calm: {
+        cls: 'active-emerald',
+        f: 'Fundamentals dominate. Inventory balances, marginal costs, and supply/demand shifts price steadily.',
+        q: 'Low volatility keeps correlations dispersed. Z-score mean reversion works reliably with deep order books.',
+        p: 'Liquidity zones hold cleanly. Breakouts require genuine volume participation to follow through.'
+      },
+      stress: {
+        cls: 'active-burgundy',
+        f: 'Forced liquidation overrides long-term fundamentals. Good stories still get sold to raise cash.',
+        q: 'Volatility spikes, depth evaporates, and cross-asset correlations converge toward 1.0.',
+        p: 'Stop sweeps accelerate as dealers widen quotes and cut risk limits. Respect execution limits first.'
+      }
+    };
+
+    const QUIZ = [
+      {
+        q: '1. Why build a probabilistic market view instead of chasing a single deterministic forecast?',
+        opts: [
+          'Forecasts require too much data storage.',
+          'Certainty traps books into overexposure and slow exits when facts change.',
+          'Probabilities guarantee every trade wins.'
+        ],
+        ans: 1,
+        why: 'A probabilistic map defines what to watch, what confirms the thesis, and what invalidates it cleanly.'
+      },
+      {
+        q: '2. A crude oil inventory build prints huge on the headline number. What should you do before trading it?',
+        opts: [
+          'Short immediately because headline builds always drop price.',
+          'Run it through seasonal adjustment, normalization, and artefact checks.',
+          'Wait three months for the next annual revision.'
+        ],
+        ans: 1,
+        why: 'A build that looks huge outright can be entirely normal during refinery turnaround season or a one-off outage.'
+      },
+      {
+        q: '3. When physical inventories fall to scarce levels, how does price react to a supply shock?',
+        opts: [
+          'Volatility stays muted because storage absorbs the hit.',
+          'Nonlinearly: the shock absorber is gone, triggering vertical moves and squeezes.',
+          'Price drops toward the long-run marginal cost floor.'
+        ],
+        ans: 1,
+        why: 'Tight stock regimes remove the physical buffer, forcing price to balance the market immediately.'
+      },
+      {
+        q: '4. What happens to cross-asset correlations in a high-volatility liquidation regime?',
+        opts: [
+          'They drop to zero as fundamentals dominate.',
+          'They converge toward 1.0 as macro de-risking overwhelms individual stories.',
+          'They stay fixed at their 5-year average.'
+        ],
+        ans: 1,
+        why: 'Under stress, forced selling hits unrelated books at the same time, driving correlations toward 1.0.'
+      },
+      {
+        q: '5. A heavily bearish inventory report hits the wire and price refuses to sell off. What does that reaction signal?',
+        opts: [
+          'The data feed must be broken.',
+          'Sellers are exhausted and the bad news was already priced in.',
+          'Low-volume breakouts are guaranteed to fail.'
+        ],
+        ans: 1,
+        why: 'Reaction function reveals positioning. Failing to drop on bearish news is a strong early exhaustion signal.'
+      },
+      {
+        q: '6. Buying an asset solely because Fundamental analysis calls it cheap while volatility spikes and price breaks down exposes you to:',
+        opts: [
+          'A Value Trap.',
+          'A Structural Break blindside.',
+          'Overfitting transaction costs.'
+        ],
+        ans: 0,
+        why: 'Pure fundamental conviction without quant regime checks or price-action timing risks catching a falling knife.'
+      }
+    ];
+
+    const DONE_KEY = 'mod_b_done_v1';
+    const QUIZ_KEY = 'mod_b_quiz_v1';
+    const FS_KEY = 'mod_b_fs_v1';
+
+    let currentIdx = 0;
+    let doneSet = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
+    let quizState = JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}');
+    let triState = { fund: 'bull', quant: 'bull', pa: 'bull' };
+
+    function setFontSize(px) {
+      document.documentElement.style.setProperty('--base-fs', px + 'px');
+      localStorage.setItem(FS_KEY, String(px));
+      [18, 20, 22].forEach(sz => {
+        document.getElementById('fs-' + sz).classList.toggle('active', sz === px);
+      });
+    }
+
+    function saveDone() {
+      localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(doneSet)));
+      updateProgress();
+      renderNav();
+      syncDoneButtons();
+    }
+
+    function updateProgress() {
+      const count = doneSet.size;
+      const total = SECTIONS.length;
+      document.getElementById('progress-text').textContent = `${count} / ${total} done`;
+      document.getElementById('progress-fill').style.width = Math.round((count / total) * 100) + '%';
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = SECTIONS.map((s, i) => {
+        const active = i === currentIdx ? 'active' : '';
+        const checked = doneSet.has(s.id) ? 'checked' : '';
+        return `
+          <div class="nav-item">
+            <button class="nav-btn ${active}" onclick="goTo(${i})">
+              <span class="nav-num">${s.num}</span>
+              <span class="nav-text">
+                <div class="nav-label">${s.title}</div>
+                <div class="nav-sub">${s.sub}</div>
+              </span>
+            </button>
+            <label class="nav-check" title="Mark complete">
+              <input type="checkbox" ${checked} onchange="toggleDone('${s.id}')" />
+            </label>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncDoneButtons() {
+      SECTIONS.forEach(s => {
+        const btn = document.getElementById(`done-${s.id}`);
+        if (!btn) return;
+        if (doneSet.has(s.id)) {
+          btn.textContent = '✓ Completed (Click to Undo)';
+        } else {
+          btn.textContent = s.id === 'quiz' ? 'Mark Mastery Check Done' : `Mark Section ${s.num.replace(/^0/, '')} Done`;
+        }
+      });
+    }
+
+    function toggleDone(id) {
+      if (doneSet.has(id)) doneSet.delete(id);
+      else doneSet.add(id);
+      saveDone();
+    }
+
+    function goTo(idx) {
+      if (idx < 0 || idx >= SECTIONS.length) return;
+      currentIdx = idx;
+      const sec = SECTIONS[idx];
+      document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`panel-${sec.id}`).classList.add('active');
+      document.getElementById('breadcrumb').innerHTML = `<span>${sec.num}</span>${sec.title}`;
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next').disabled = idx === SECTIONS.length - 1;
+      renderNav();
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevSection() { goTo(currentIdx - 1); }
+    function nextSection() { goTo(currentIdx + 1); }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('backdrop').classList.toggle('open', open);
+    }
+
+    function setRegime(key) {
+      const r = REGIMES[key];
+      document.querySelectorAll('#regime-tabs .tab-btn').forEach(b => {
+        b.className = 'tab-btn' + (b.dataset.reg === key ? ` ${r.cls}` : '');
+      });
+      document.getElementById('regime-output').innerHTML = `
+        <div><div class="output-label" style="color:var(--emerald-dark);">Fundamental</div><div class="output-val">${r.f}</div></div>
+        <div><div class="output-label" style="color:var(--blue-dark);">Quantitative</div><div class="output-val">${r.q}</div></div>
+        <div><div class="output-label" style="color:var(--burgundy-dark);">Price Action</div><div class="output-val">${r.p}</div></div>
+      `;
+    }
+
+    function setTri(lens, val) {
+      triState[lens] = val;
+      const container = document.getElementById('tri-' + lens);
+      const btns = container.querySelectorAll('.tri-btn');
+      const map = ['bull', 'neut', 'bear'];
+      btns.forEach((b, i) => {
+        b.className = 'tri-btn' + (map[i] === val ? ` sel-${val}` : '');
+      });
+      renderTriOutput();
+    }
+
+    function renderTriOutput() {
+      const { fund, quant, pa } = triState;
+      let badge = '';
+      let posture = '';
+      let detail = '';
+
+      if (fund === 'bull' && quant === 'bull' && pa === 'bull') {
+        badge = '<span class="badge-mono b-emerald">High Conviction Long</span>';
+        posture = 'All three lenses align bullish.';
+        detail = 'Tight fundamentals, favorable statistical context, and rising volume confirm the move. Press size within risk budget.';
+      } else if (fund === 'bear' && quant === 'bear' && pa === 'bear') {
+        badge = '<span class="badge-mono b-burgundy">High Conviction Short</span>';
+        posture = 'All three lenses align bearish.';
+        detail = 'Oversupply, stretched upside Z-scores, and deteriorating structure support a short thesis.';
+      } else if (fund === 'bull' && pa === 'bear') {
+        badge = '<span class="badge-mono b-burgundy">Warning: Value Trap Risk</span>';
+        posture = 'Do not catch the falling knife.';
+        detail = 'Fundamental story looks cheap, yet price action shows liquidation or buyer exhaustion. Wait for stabilization before entering.';
+      } else if (fund === 'bear' && pa === 'bull') {
+        badge = '<span class="badge-mono b-burgundy">Caution: Divergence</span>';
+        posture = 'Fading strength is hazardous.';
+        detail = 'Fundamentals look bloated, but active flows are driving price higher. Respect tape momentum until exhaustion shows up.';
+      } else if (fund === 'neut' && quant === 'neut' && pa === 'neut') {
+        badge = '<span class="badge-mono b-slate">Stand Aside / Flat</span>';
+        posture = 'No clear edge across any lens.';
+        detail = 'Preserve dry powder and wait for a clear driver or statistical dislocation.';
+      } else {
+        badge = '<span class="badge-mono b-blue">Mixed Signal — Reduced Size</span>';
+        posture = 'Partial alignment only.';
+        detail = 'Lenses disagree. Cut target size, tighten invalidation triggers, or structure the trade with defined-risk options.';
+      }
+
+      document.getElementById('tri-output').innerHTML = `
+        <div style="margin-bottom:0.4rem;">${badge}</div>
+        <div style="font-weight:800; font-size:0.98rem; color:var(--ink); margin-bottom:0.25rem;">${posture}</div>
+        <div class="output-val">${detail}</div>
+      `;
+    }
+
+    function renderQuiz() {
+      const list = document.getElementById('quiz-list');
+      list.innerHTML = QUIZ.map((q, qi) => {
+        const picked = quizState[qi];
+        const answered = picked !== undefined;
+        const ok = picked === q.ans;
+        return `
+          <div class="quiz-card">
+            <div class="quiz-q">${q.q}</div>
+            ${q.opts.map((opt, oi) => {
+              let cls = 'quiz-opt';
+              if (answered) {
+                if (oi === q.ans) cls += ' correct';
+                else if (oi === picked) cls += ' wrong';
+              }
+              return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickQuiz(${qi}, ${oi})">${opt}</button>`;
+            }).join('')}
+            ${answered ? `<div class="quiz-feedback ${ok ? 'fb-ok' : 'fb-bad'}"><strong>${ok ? 'Correct:' : 'Review:'}</strong> ${q.why}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = QUIZ.reduce((sum, q, i) => sum + (quizState[i] === q.ans ? 1 : 0), 0);
+      document.getElementById('quiz-score').textContent = `${score} / ${QUIZ.length}`;
+    }
+
+    function pickQuiz(qi, oi) {
+      quizState[qi] = oi;
+      localStorage.setItem(QUIZ_KEY, JSON.stringify(quizState));
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      quizState = {};
+      localStorage.removeItem(QUIZ_KEY);
+      renderQuiz();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedFs = parseInt(localStorage.getItem(FS_KEY) || '18', 10);
+      setFontSize([18, 20, 22].includes(savedFs) ? savedFs : 18);
+      updateProgress();
+      renderNav();
+      syncDoneButtons();
+      setRegime('calm');
+      renderTriOutput();
+      renderQuiz();
+      goTo(0);
+    });
+  </script>
+</body>
+</html>
