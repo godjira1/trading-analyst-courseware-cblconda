@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module D: Risk, Exposure, and Volatility</title>
+  <style>
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --border-strong: #9CA3AF;
+      --accent: #1E3A5F;
+      --accent-soft: #EFF6FF;
+      --ok: #166534;
+      --ok-bg: #F0FDF4;
+      --warn: #92400E;
+      --warn-bg: #FFFBEB;
+      --bad: #991B1B;
+      --bad-bg: #FEF2F2;
+      --base-font: 18px;
+      --sidebar-w: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    /* Fixed Top Bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--ink); }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-controls span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .font-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Fixed Left Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px 40px;
+      z-index: 90;
+    }
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .nav-list { list-style: none; padding: 0; margin: 0; }
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-item a { color: var(--ink); text-decoration: none; display: block; flex: 1; }
+    .nav-item a:hover { color: var(--accent); }
+
+    /* Main Content */
+    main {
+      margin-left: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 36px 28px 90px;
+      max-width: 920px;
+    }
+
+    .module-header {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 34px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 14px; color: var(--ink); }
+    h3 { font-size: 1.1rem; margin: 20px 0 8px; color: var(--ink); }
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+    }
+    .sec-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 20px 0;
+    }
+    .callout strong { color: var(--accent); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+    .mini-card p { margin: 0; font-size: 0.94rem; }
+
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top; }
+    th { background: #F3F4F6; font-weight: 700; }
+
+    .svg-wrap {
+      margin: 20px 0;
+      padding: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; min-width: 560px; }
+
+    /* Interactive Tools */
+    .tool-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .tool-title { font-weight: 700; font-size: 1rem; margin: 0 0 12px; color: var(--ink); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .tab-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 18px;
+    }
+    .tab-panel p { margin: 6px 0 0; font-size: 0.95rem; }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .slider-field {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+    .slider-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .slider-field label span { font-weight: 700; color: var(--accent); }
+    .slider-field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .slider-field input[type="number"] {
+      width: 100%;
+      margin-top: 6px;
+      padding: 6px 8px;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .metric-label { font-size: 0.8rem; color: var(--muted); }
+    .metric-val { font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+
+    .meter-wrap { margin-top: 8px; }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .meter-track { height: 12px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 50%; background: var(--accent); transition: width 0.2s ease, background 0.2s ease; }
+
+    .readout-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    /* Mastery Check */
+    .q-block { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+    .q-block:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: #22C55E; color: var(--ok); font-weight: 600; }
+    .opt-btn.wrong { background: var(--bad-bg); border-color: #EF4444; color: var(--bad); }
+    .q-feedback { font-size: 0.9rem; margin-top: 6px; color: var(--muted); min-height: 1.2em; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-block; }
+      .sidebar { transform: translateX(-100%); transition: transform 0.2s ease; }
+      .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12); }
+      main { margin-left: 0; padding: 24px 16px 70px; }
+      section.card { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" type="button">Sections</button>
+      <div class="brand">Analyst Module D — Risk &amp; Volatility</div>
+    </div>
+    <div class="font-controls" aria-label="Text size">
+      <span>Text</span>
+      <button class="font-btn" data-size="18" type="button">A</button>
+      <button class="font-btn" data-size="20" type="button">A+</button>
+      <button class="font-btn" data-size="22" type="button">A++</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="progress-box">
+      <div class="progress-label"><span>Progress</span><span id="progText">0 / 9</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-item"><input type="checkbox" data-check="d1" /><a href="#sec1">1. What Risk Really Means</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="d2" /><a href="#sec2">2. The Hierarchy of Risks</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="d3" /><a href="#sec3">3. Exposure: Gross vs. Net</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="d4" /><a href="#sec4">4. VaR &amp; Expected Shortfall</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="d5" /><a href="#sec5">5. Volatility &amp; Vol Targeting</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="d6" /><a href="#sec6">6. Regime Change &amp; Air Pocket</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="d7" /><a href="#sec7">7. Hard &amp; Soft Limits</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="d8" /><a href="#sec8">8. Module Outcome</a></li>
+      <li class="nav-item"><input type="checkbox" data-check="d9" /><a href="#quiz">Mastery Check</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="module-header">
+      <div class="kicker">Analyst Module D</div>
+      <h1>Risk, Exposure, and Volatility</h1>
+      <p>Risk means probability of ruin—getting forced to liquidate at the exact moment prices punish you most. Spreadsheets and VaR bars only summarize a slice of it. Live risk moves continuously with positioning, regime, liquidity, leverage, and how much financial and emotional pain your book can absorb.</p>
+    </div>
+
+    <!-- SECTION 1 -->
+    <section class="card" id="sec1">
+      <div class="sec-num">Section 01</div>
+      <h2>What Risk Really Means</h2>
+      <p>Compliance and risk departments track numerical thresholds. On the desk, risk shows up as the live possibility that you cannot defend a position during a violent move and get pulled from the market against your will.</p>
+      <p>Three forces interact constantly to set your actual risk:</p>
+      <ul>
+        <li><strong>Positioning:</strong> Size, leverage, convexity, and concentration across the book.</li>
+        <li><strong>Market Environment:</strong> Volatility regime, liquidity depth, correlation structure, and how other participants are positioned.</li>
+        <li><strong>Capacity:</strong> Financial and emotional buffer determining how much drawdown you can hold before you, your prime broker, or your risk manager cuts the position.</li>
+      </ul>
+      <p>None of those three inputs stays fixed. A safe size in quiet trading becomes lethal when volatility jumps. Capacity shrinks rapidly once drawdowns pile up.</p>
+
+      <div class="callout">
+        <strong>Iron Rule:</strong> Manage risk first. Returns accrue as a byproduct. Poor risk management wipes out even strong analytical alpha.
+      </div>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Triangle diagram of three interacting forces of risk">
+          <!-- Triangle -->
+          <polygon points="380,46 155,244 605,244" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="3" stroke-linejoin="round" />
+
+          <!-- Center label -->
+          <rect x="296" y="150" width="168" height="58" rx="8" fill="#111827" />
+          <text x="380" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">LIVE RISK</text>
+          <text x="380" y="196" text-anchor="middle" font-size="13" fill="#D1D5DB">Probability of Ruin</text>
+
+          <!-- Top node: Positioning -->
+          <rect x="275" y="14" width="210" height="56" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2" />
+          <text x="380" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#1E3A5F">Positioning</text>
+          <text x="380" y="58" text-anchor="middle" font-size="13" fill="#4B5563">Size, leverage, convexity</text>
+
+          <!-- Bottom-left node: Market Environment -->
+          <rect x="24" y="218" width="256" height="62" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2" />
+          <text x="152" y="244" text-anchor="middle" font-size="15" font-weight="700" fill="#1E3A5F">Market Environment</text>
+          <text x="152" y="264" text-anchor="middle" font-size="13" fill="#4B5563">Vol, depth, correlations, flows</text>
+
+          <!-- Bottom-right node: Capacity -->
+          <rect x="480" y="218" width="256" height="62" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2" />
+          <text x="608" y="244" text-anchor="middle" font-size="15" font-weight="700" fill="#1E3A5F">Capacity</text>
+          <text x="608" y="264" text-anchor="middle" font-size="13" fill="#4B5563">Equity buffer &amp; bandwidth</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="card" id="sec2">
+      <div class="sec-num">Section 02</div>
+      <h2>The Hierarchy of Risks</h2>
+      <p>Different risks damage trading firms at different speeds. Know which threat sits closest to your book in the current regime.</p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Market Risk (Visible)</h4>
+          <p>Directional price moves against you. Managed through sizing, stops, and convexity. Linear and easy to see, so disciplined desks rarely die from it alone.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Liquidity Risk (Silent Killer)</h4>
+          <p>Inability to exit at a workable price—the "roach motel." Depth can drop 90% in real stress, turning displayed prices into fiction and stripping your control.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Correlation Risk (Illusion)</h4>
+          <p>Holding distinct tickers (long oil, short airlines, long copper) that collapse into one Global Growth factor during macro shocks. Correlations converge toward 1.0 right before the storm.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Exposure Risk (Negligence)</h4>
+          <p>Unforced operational errors: wrong contract multiplier, wrong expiry, un-netted offsets, or misunderstood basis. Process failure, zero excuses.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section class="card" id="sec3">
+      <div class="sec-num">Section 03</div>
+      <h2>Measuring Exposure: Gross vs. Net</h2>
+      <p>Net exposure measures directional bias. Gross exposure measures leverage, prime broker margin, liquidity demand, and forced-liquidation risk. Long $100m and short $90m leaves $10m net—comforting on paper. Gross exposure sits at $190m, and your prime broker calls margin on gross when volatility expands.</p>
+      <p>Track both numbers daily: <strong>Net exposure explains P&amp;L drift; Gross exposure explains survivability.</strong></p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Gross vs. Net Exposure Calculator</div>
+        <div class="slider-grid">
+          <div class="slider-field">
+            <label for="longRange">Long Exposure ($m) <span id="longVal">$100m</span></label>
+            <input type="range" id="longRange" min="0" max="250" step="5" value="100" />
+            <input type="number" id="longNum" min="0" max="500" step="5" value="100" />
+          </div>
+          <div class="slider-field">
+            <label for="shortRange">Short Exposure ($m) <span id="shortVal">$90m</span></label>
+            <input type="range" id="shortRange" min="0" max="250" step="5" value="90" />
+            <input type="number" id="shortNum" min="0" max="500" step="5" value="90" />
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div>
+            <div class="metric-label">Net Exposure (Long − Short)</div>
+            <div class="metric-val" id="netOut">+$10m</div>
+          </div>
+          <div>
+            <div class="metric-label">Gross Exposure (Long + Short)</div>
+            <div class="metric-val" id="grossOut">$190m</div>
+          </div>
+          <div>
+            <div class="metric-label">Gross / |Net| Ratio</div>
+            <div class="metric-val" id="ratioOut">19.0×</div>
+          </div>
+        </div>
+
+        <div class="meter-wrap">
+          <div class="meter-label">
+            <span>Margin Call Sensitivity (vs. $300m Stress Threshold)</span>
+            <span id="marginPct">63%</span>
+          </div>
+          <div class="meter-track"><div class="meter-fill" id="marginFill"></div></div>
+        </div>
+
+        <div class="readout-box" id="expReadout"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section class="card" id="sec4">
+      <div class="sec-num">Section 04</div>
+      <h2>The Yardstick: VaR and Expected Shortfall</h2>
+      <p>Organizations need common numbers to size risk. Use <strong>Value at Risk (VaR)</strong> alongside <strong>Expected Shortfall (ES)</strong> because VaR goes blind right where serious losses start.</p>
+      <p>A 1-day 95% VaR of $100k means 19 days out of 20 stay inside a $100k loss. It works as a day-to-day speedometer. It says nothing about day 20—the tail event, liquidity vacuum, or correlation collapse.</p>
+      <p><strong>Expected Shortfall (ES)</strong> answers the survival question: once VaR breaks, what is the average loss? A $120k breach is routine noise; a $5m short-gamma breach is existential. ES illuminates that gap.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VaR and Expected Shortfall fat-tail loss distribution diagram">
+          <!-- Axes -->
+          <line x1="60" y1="220" x2="720" y2="220" stroke="#111827" stroke-width="2" />
+          <line x1="60" y1="30" x2="60" y2="220" stroke="#9CA3AF" stroke-width="1.5" />
+
+          <!-- Normal body (95%) -->
+          <path d="M 210 220 C 260 218, 310 185, 360 120 C 405 60, 445 44, 485 44 C 525 44, 565 76, 610 142 C 645 190, 675 215, 710 220 Z"
+                fill="#EFF6FF" stroke="none" />
+
+          <!-- Shaded ES Tail (worst 5% fat tail) -->
+          <path d="M 65 218 C 95 214, 130 202, 165 186 C 185 176, 198 168, 210 160 L 210 220 L 65 220 Z"
+                fill="#FEF2F2" stroke="none" />
+          <path d="M 65 218 C 95 214, 130 202, 165 186 C 185 176, 198 168, 210 160 L 210 220"
+                fill="rgba(153,27,27,0.22)" stroke="#991B1B" stroke-width="2.5" />
+
+          <!-- Main curve outline -->
+          <path d="M 65 218 C 110 212, 175 186, 210 160 C 260 126, 310 185, 360 120 C 405 60, 445 44, 485 44 C 525 44, 565 76, 610 142 C 645 190, 675 215, 710 220"
+                fill="none" stroke="#1E3A5F" stroke-width="3" />
+
+          <!-- 95% VaR Cutoff line -->
+          <line x1="210" y1="68" x2="210" y2="220" stroke="#991B1B" stroke-width="2.5" stroke-dasharray="6 4" />
+          <text x="210" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#991B1B">95% VaR Cutoff (-$100k)</text>
+
+          <!-- ES callout -->
+          <line x1="142" y1="196" x2="142" y2="118" stroke="#991B1B" stroke-width="1.8" />
+          <rect x="68" y="88" width="132" height="44" rx="6" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5" />
+          <text x="134" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">ES Tail Zone</text>
+          <text x="134" y="124" text-anchor="middle" font-size="12" fill="#111827">Worst 5% avg loss</text>
+
+          <!-- Body label -->
+          <text x="470" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#1E3A5F">19 of 20 Days (95%)</text>
+          <text x="470" y="168" text-anchor="middle" font-size="13" fill="#4B5563">Normal daily P&amp;L range</text>
+
+          <!-- Axis labels -->
+          <text x="140" y="246" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">← Severe Losses (Tail)</text>
+          <text x="485" y="246" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">Daily P&amp;L Distribution</text>
+          <text x="680" y="246" text-anchor="middle" font-size="13" font-weight="600" fill="#166534">Gains →</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section class="card" id="sec5">
+      <div class="sec-num">Section 05</div>
+      <h2>Volatility: The Oxygen of the Market</h2>
+      <p>Volatility measures repricing speed and disagreement across participants. Rising volatility shifts transaction costs, pushes dealers back from the book, and compresses correlations.</p>
+      <ul>
+        <li><strong>Historical Volatility:</strong> Realized movement over a lookback window.</li>
+        <li><strong>Implied Volatility:</strong> Forward-looking expectations priced into options.</li>
+      </ul>
+      <p><strong>Volatility Targeting:</strong> Keep notional size inversely proportional to volatility. When volatility doubles, cut position size in half so accidental leverage never sneaks in during regime shifts.</p>
+
+      <div class="tool-box">
+        <div class="tool-title">Interactive: Historical vs. Implied Vol &amp; Vol Targeting</div>
+        <div class="slider-grid">
+          <div class="slider-field">
+            <label for="hvRange">Historical Vol (HV %) <span id="hvVal">16%</span></label>
+            <input type="range" id="hvRange" min="5" max="60" step="1" value="16" />
+          </div>
+          <div class="slider-field">
+            <label for="ivRange">Implied Vol (IV %) <span id="ivVal">24%</span></label>
+            <input type="range" id="ivRange" min="5" max="80" step="1" value="24" />
+          </div>
+          <div class="slider-field">
+            <label for="baseNotional">Base Position at 16% Vol ($m)</label>
+            <input type="number" id="baseNotional" min="1" max="200" step="1" value="20" />
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div>
+            <div class="metric-label">IV − HV Spread</div>
+            <div class="metric-val" id="volSpread">+8.0 pts</div>
+          </div>
+          <div>
+            <div class="metric-label">Vol Signal</div>
+            <div class="metric-val" id="volSignal" style="font-size:1.05rem;">Fear / Catalyst Priced</div>
+          </div>
+          <div>
+            <div class="metric-label">Vol-Targeted Size (using IV)</div>
+            <div class="metric-val" id="volTargetSize">$13.3m</div>
+          </div>
+        </div>
+
+        <div class="readout-box" id="volReadout"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section class="card" id="sec6">
+      <div class="sec-num">Section 06</div>
+      <h2>Regime Change and the "Air Pocket"</h2>
+      <p>Risk clusters inside regime transitions:</p>
+      <ul>
+        <li><strong>The Grind:</strong> Slow upward drift, dips bought, low volatility. Leverage builds quietly as participants mistake calm trading for safety.</li>
+        <li><strong>The Snap:</strong> A macro, policy, or mechanical shock forces simultaneous deleveraging. Spreads widen, systematic books cut together, and prices gap lower.</li>
+        <li><strong>The Air Pocket:</strong> Electronic liquidity providers pull quotes when vol exceeds tolerance. The order book goes hollow and price jumps 5–10% in seconds with stops filling as market orders at the bottom of the void.</li>
+      </ul>
+      <p>In an air pocket, stops and diversification break down. Only gross exposure and liquidity-adjusted sizing protect you.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline showing The Grind, The Snap, and Air Pocket price gap">
+          <!-- Stage shading -->
+          <rect x="60" y="34" width="320" height="186" fill="#F0FDF4" />
+          <rect x="380" y="34" width="130" height="186" fill="#FFFBEB" />
+          <rect x="510" y="34" width="210" height="186" fill="#FEF2F2" />
+
+          <!-- Dividers -->
+          <line x1="380" y1="34" x2="380" y2="220" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="5 4" />
+          <line x1="510" y1="34" x2="510" y2="220" stroke="#991B1B" stroke-width="1.5" stroke-dasharray="5 4" />
+
+          <!-- Axes -->
+          <line x1="60" y1="220" x2="720" y2="220" stroke="#111827" stroke-width="2" />
+          <line x1="60" y1="34" x2="60" y2="220" stroke="#111827" stroke-width="2" />
+
+          <!-- Stage labels -->
+          <text x="220" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">1. THE GRIND</text>
+          <text x="220" y="74" text-anchor="middle" font-size="12" fill="#4B5563">Vol compresses; leverage builds</text>
+
+          <text x="445" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">2. THE SNAP</text>
+          <text x="445" y="74" text-anchor="middle" font-size="12" fill="#4B5563">Deleveraging</text>
+
+          <text x="615" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#991B1B">3. AIR POCKET</text>
+          <text x="615" y="74" text-anchor="middle" font-size="12" fill="#4B5563">Quotes pulled; hollow book</text>
+
+          <!-- Price path: Grind -->
+          <polyline points="72,148 115,140 155,145 205,130 250,134 300,118 345,121 380,108"
+                    fill="none" stroke="#166534" stroke-width="3.2" stroke-linejoin="round" />
+
+          <!-- Price path: Snap -->
+          <polyline points="380,108 415,124 445,118 480,138 510,132"
+                    fill="none" stroke="#92400E" stroke-width="3.2" stroke-linejoin="round" />
+
+          <!-- Air Pocket Gap (no intermediate prints) -->
+          <line x1="510" y1="132" x2="565" y2="196" stroke="#991B1B" stroke-width="3" stroke-dasharray="6 5" />
+          <circle cx="510" cy="132" r="5" fill="#991B1B" />
+          <circle cx="565" cy="196" r="6" fill="#991B1B" />
+
+          <!-- Post-gap erratic trading -->
+          <polyline points="565,196 610,184 655,199 705,188"
+                    fill="none" stroke="#991B1B" stroke-width="3" stroke-linejoin="round" />
+
+          <!-- Callouts -->
+          <text x="582" y="156" font-size="12" font-weight="700" fill="#991B1B">5–10% gap</text>
+          <text x="582" y="172" font-size="12" fill="#4B5563">Stops fill at void bottom</text>
+
+          <text x="390" y="248" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">Time →</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section class="card" id="sec7">
+      <div class="sec-num">Section 07</div>
+      <h2>Practical Limits: Hard and Soft Constraints</h2>
+      <p>Hard limits stop fatal losses automatically when human judgment degrades. Soft/diagnostic limits flag hidden tail buildup before a breach occurs.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Constraint Type</th>
+            <th>Metric / Rule</th>
+            <th>Purpose</th>
+            <th>Action Triggered</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Hard Limit</strong></td>
+            <td>Max Gross Exposure Limit</td>
+            <td>Caps total leverage relative to equity even if correlations hit 1.0.</td>
+            <td>Mandatory cut; no overrides.</td>
+          </tr>
+          <tr>
+            <td><strong>Hard Limit</strong></td>
+            <td>VaR Limit</td>
+            <td>Caps daily P&amp;L swings and forces size down as volatility rises.</td>
+            <td>Immediate de-leveraging.</td>
+          </tr>
+          <tr>
+            <td><strong>Hard Limit</strong></td>
+            <td>Drawdown Limit (e.g., 15% YTD)</td>
+            <td>Emotional circuit breaker preventing tilt and revenge trading.</td>
+            <td>Trading halts; full book review.</td>
+          </tr>
+          <tr>
+            <td><strong>Diagnostic / Soft</strong></td>
+            <td>Expected Shortfall vs. VaR Ratio</td>
+            <td>Detects fat-tail or short-gamma buildup hidden from day-to-day vol.</td>
+            <td>Immediate intervention and stress review.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section class="card" id="sec8">
+      <div class="sec-num">Section 08</div>
+      <h2>Module Outcome</h2>
+      <p>After working through this module, you should be able to evaluate risk as the live interaction of positioning, market environment, and capacity. You know why liquidity and correlation risks ambush books faster than ordinary directional moves, why gross exposure governs margin survivability, why Expected Shortfall supplements VaR in the tail, how to scale notional size inversely to volatility, and how hard and diagnostic limits keep a desk operational through air pockets.</p>
+    </section>
+
+    <!-- MASTERY CHECK -->
+    <section class="card" id="quiz">
+      <div class="sec-num">Assessment</div>
+      <h2>Mastery Check</h2>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Font sizing with safe localStorage
+      var root = document.documentElement;
+      var fontBtns = document.querySelectorAll('.font-btn');
+      function applyFont(size) {
+        var valid = (size === '18' || size === '20' || size === '22') ? size : '18';
+        root.style.setProperty('--base-font', valid + 'px');
+        fontBtns.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-size') === valid);
+        });
+        try { localStorage.setItem('module_d_font_size', valid); } catch (e) {}
+      }
+      fontBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          applyFont(b.getAttribute('data-size'));
+        });
+      });
+      var savedFont = '18';
+      try { savedFont = localStorage.getItem('module_d_font_size') || '18'; } catch (e) {}
+      applyFont(savedFont);
+
+      // 2. Mobile sidebar toggle
+      var menuBtn = document.getElementById('menuBtn');
+      var sidebar = document.getElementById('sidebar');
+      if (menuBtn && sidebar) {
+        menuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () {
+            sidebar.classList.remove('open');
+          });
+        });
+      }
+
+      // 3. Progress checkboxes (module_d_chk_d1 .. d9)
+      var checks = document.querySelectorAll('input[data-check]');
+      var progText = document.getElementById('progText');
+      var progFill = document.getElementById('progFill');
+      function updateProg() {
+        var done = 0;
+        checks.forEach(function (cb) {
+          if (cb.checked) done++;
+          try {
+            localStorage.setItem('module_d_chk_' + cb.getAttribute('data-check'), cb.checked ? '1' : '0');
+          } catch (e) {}
+        });
+        if (progText) progText.textContent = done + ' / ' + checks.length;
+        if (progFill) progFill.style.width = ((done / checks.length) * 100) + '%';
+      }
+      checks.forEach(function (cb) {
+        try {
+          cb.checked = localStorage.getItem('module_d_chk_' + cb.getAttribute('data-check')) === '1';
+        } catch (e) {}
+        cb.addEventListener('change', updateProg);
+      });
+      updateProg();
+
+      // 4. Gross vs. Net Exposure Calculator
+      var longRange = document.getElementById('longRange');
+      var shortRange = document.getElementById('shortRange');
+      var longNum = document.getElementById('longNum');
+      var shortNum = document.getElementById('shortNum');
+      var longVal = document.getElementById('longVal');
+      var shortVal = document.getElementById('shortVal');
+      var netOut = document.getElementById('netOut');
+      var grossOut = document.getElementById('grossOut');
+      var ratioOut = document.getElementById('ratioOut');
+      var marginPct = document.getElementById('marginPct');
+      var marginFill = document.getElementById('marginFill');
+      var expReadout = document.getElementById('expReadout');
+
+      function updateExposure() {
+        var L = Math.max(0, parseFloat(longNum.value) || 0);
+        var S = Math.max(0, parseFloat(shortNum.value) || 0);
+        var net = L - S;
+        var gross = L + S;
+        var ratio = Math.abs(net) > 0 ? (gross / Math.abs(net)).toFixed(1) + '×' : (gross > 0 ? '∞' : '0.0×');
+        var pct = Math.min(100, Math.round((gross / 300) * 100));
+
+        longVal.textContent = '$' + L + 'm';
+        shortVal.textContent = '$' + S + 'm';
+        netOut.textContent = (net >= 0 ? '+$' : '-$') + Math.abs(net) + 'm';
+        grossOut.textContent = '$' + gross + 'm';
+        ratioOut.textContent = ratio;
+        marginPct.textContent = pct + '%';
+        marginFill.style.width = pct + '%';
+
+        if (pct >= 75) {
+          marginFill.style.background = '#991B1B';
+          expReadout.textContent = 'High gross leverage. Prime broker margin calls hit hard if volatility expands, even with small net exposure.';
+        } else if (pct >= 45) {
+          marginFill.style.background = '#92400E';
+          expReadout.textContent = 'Moderate gross footprint. Check correlation across the long and short legs before adding size.';
+        } else {
+          marginFill.style.background = '#166534';
+          expReadout.textContent = 'Contained gross exposure. Margin buffer leaves room to defend positions through a volatility spike.';
+        }
+      }
+
+      if (longRange && longNum && shortRange && shortNum) {
+        longRange.addEventListener('input', function () { longNum.value = longRange.value; updateExposure(); });
+        longNum.addEventListener('input', function () { longRange.value = Math.min(250, Math.max(0, Number(longNum.value) || 0)); updateExposure(); });
+        shortRange.addEventListener('input', function () { shortNum.value = shortRange.value; updateExposure(); });
+        shortNum.addEventListener('input', function () { shortRange.value = Math.min(250, Math.max(0, Number(shortNum.value) || 0)); updateExposure(); });
+        updateExposure();
+      }
+
+      // 6. Historical vs. Implied Vol & Vol Targeting Mini-Panel
+      var hvRange = document.getElementById('hvRange');
+      var ivRange = document.getElementById('ivRange');
+      var baseNotional = document.getElementById('baseNotional');
+      var hvVal = document.getElementById('hvVal');
+      var ivVal = document.getElementById('ivVal');
+      var volSpread = document.getElementById('volSpread');
+      var volSignal = document.getElementById('volSignal');
+      var volTargetSize = document.getElementById('volTargetSize');
+      var volReadout = document.getElementById('volReadout');
+
+      function updateVolPanel() {
+        var hv = Math.max(1, parseFloat(hvRange.value) || 16);
+        var iv = Math.max(1, parseFloat(ivRange.value) || 24);
+        var base = Math.max(1, parseFloat(baseNotional.value) || 20);
+        var diff = iv - hv;
+        var scaled = base * (16 / iv);
+
+        hvVal.textContent = hv + '%';
+        ivVal.textContent = iv + '%';
+        volSpread.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' pts';
+        volTargetSize.textContent = '$' + scaled.toFixed(1) + 'm';
+
+        if (diff >= 6) {
+          volSignal.textContent = 'Fear / Catalyst Priced';
+          volSignal.style.color = '#991B1B';
+          volReadout.textContent = 'Implied volatility sits well above realized volatility. Options are pricing fear or an upcoming catalyst. Scale linear size down to keep risk steady.';
+        } else if (diff <= -4) {
+          volSignal.textContent = 'Complacency Flag';
+          volSignal.style.color = '#92400E';
+          volReadout.textContent = 'Implied volatility sits below realized movement. Options underprice current swings—watch for sudden repricing if a shock arrives.';
+        } else {
+          volSignal.textContent = 'Aligned Vol Regime';
+          volSignal.style.color = '#166534';
+          volReadout.textContent = 'Forward pricing tracks realized movement closely. Keep sizing anchored to your volatility target.';
+        }
+      }
+
+      if (hvRange && ivRange && baseNotional) {
+        hvRange.addEventListener('input', updateVolPanel);
+        ivRange.addEventListener('input', updateVolPanel);
+        baseNotional.addEventListener('input', updateVolPanel);
+        updateVolPanel();
+      }
+
+      // 7. 6-Question Mastery Check
+      var questions = [
+        {
+          q: '1. In desk terms, what does risk ultimately mean?',
+          opts: [
+            'The probability of ruin—being forced to liquidate at the worst possible moment.',
+            'Missing out on a profitable directional move.',
+            'Having a high Sharpe ratio with low volatility.'
+          ],
+          ans: 0,
+          exp: 'Live risk comes down to forced liquidation when positioning, environment, and capacity collide.'
+        },
+        {
+          q: '2. Why is Liquidity Risk often called the "roach motel" threat?',
+          opts: [
+            'Easy to enter during calm periods, impossible to exit cleanly when depth vanishes up to 90% in stress.',
+            'Transaction fees double automatically every quarter.',
+            'It only impacts long-dated fixed income swaps.'
+          ],
+          ans: 0,
+          exp: 'Liquidity drops discretely during stress, stripping away your ability to execute exits.'
+        },
+        {
+          q: '3. A book is $100m long and $90m short. What are the Net and Gross exposures?',
+          opts: [
+            'Net $190m, Gross $10m.',
+            'Net $10m, Gross $190m — margin calls hit on Gross.',
+            'Net $10m, Gross $10m.'
+          ],
+          ans: 1,
+          exp: 'Net explains P&L drift; Gross determines prime broker margin and forced-liquidation vulnerability.'
+        },
+        {
+          q: '4. What is the core blind spot of Value at Risk (VaR) that Expected Shortfall (ES) addresses?',
+          opts: [
+            'VaR ignores tail severity beyond the cutoff; ES measures average loss when VaR is breached.',
+            'VaR only runs on options portfolios.',
+            'ES ignores leverage and gross exposure.'
+          ],
+          ans: 0,
+          exp: 'A 95% VaR stops measuring at day 20. ES quantifies how destructive those tail breaches actually are.'
+        },
+        {
+          q: '5. Under volatility targeting, what happens to position size when volatility doubles?',
+          opts: [
+            'Keep notional size unchanged.',
+            'Double notional size to capture bigger swings.',
+            'Cut position size in half to keep the risk profile constant.'
+          ],
+          ans: 2,
+          exp: 'Scaling inversely to volatility prevents unintentional leverage during regime shifts.'
+        },
+        {
+          q: '6. What occurs during an electronic market "Air Pocket"?',
+          opts: [
+            'Spreads tighten and depth increases.',
+            'Liquidity providers pull quotes, the book hollows out, and stops fill after a 5–10% price gap.',
+            'Correlations drop back to zero across asset classes.'
+          ],
+          ans: 1,
+          exp: 'Stops become market orders that fill at the bottom of the void when algorithms step away.'
+        }
+      ];
+
+      var quizContainer = document.getElementById('quizContainer');
+      if (quizContainer) {
+        questions.forEach(function (item) {
+          var block = document.createElement('div');
+          block.className = 'q-block';
+
+          var qt = document.createElement('div');
+          qt.className = 'q-text';
+          qt.textContent = item.q;
+          block.appendChild(qt);
+
+          var fb = document.createElement('div');
+          fb.className = 'q-feedback';
+
+          item.opts.forEach(function (opt, oi) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', function () {
+              block.querySelectorAll('.opt-btn').forEach(function (b) {
+                b.classList.remove('correct', 'wrong');
+              });
+              if (oi === item.ans) {
+                btn.classList.add('correct');
+                fb.textContent = 'Correct. ' + item.exp;
+              } else {
+                btn.classList.add('wrong');
+                fb.textContent = 'Not quite. ' + item.exp;
+              }
+            });
+            block.appendChild(btn);
+          });
+
+          block.appendChild(fb);
+          quizContainer.appendChild(block);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
